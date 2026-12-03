@@ -3,4 +3,8 @@ title: 'Listar webhooks'
 openapi: "GET /v1/webhook"
 ---
 
-Lista os webhooks do parceiro, de forma paginada. A credencial e o segredo de assinatura não são retornados.
+Lista os webhooks do parceiro, com paginação. A credencial e o segredo de assinatura não são retornados.
+
+## Regras
+
+- `tipo`, `tipo_autenticacao` e `status` vêm com o nome (`Proposal`, `Basic`, `Active`). Veja o [objeto webhook](/pages/webhooks#objeto-webhook).

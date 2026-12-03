@@ -3,36 +3,16 @@ title: 'Cadastrar webhook'
 openapi: "POST /v1/webhook"
 ---
 
-Cadastra uma configuração de webhook para o parceiro identificado automaticamente pelo token de acesso.
+Cadastra um webhook para o parceiro do token. Os valores de `tipo` e `tipo_autenticacao` estão na [visão geral de webhooks](/pages/webhooks#tipos).
 
 <Warning>
-  A `url` precisa ser **HTTPS** e pública, com até 2048 caracteres: sem `localhost`, IP privado, usuário/senha ou `#fragmento`. Caso contrário, a API retorna `422` com `Organization.Webhook.InvalidEndpoint`. Uma URL malformada (não absoluta) retorna `400` com `Validation.Url.Invalid`.
+  A resposta traz o `segredo_assinatura`, usado para [validar as notificações](/pages/webhooks/security). Ele aparece **só nesta resposta**: guarde-o com segurança.
 </Warning>
 
-## Tipos de webhook
+## Regras
 
-| Valor | Tipo | Disponibilidade |
-| --- | --- | --- |
-| `1` | **Cliente** | ⚪ **Sem envio no momento** — pode ser cadastrado, mas não envia notificações. |
-| `2` | **Simulação** | ⚪ **Sem envio no momento** — pode ser cadastrado, mas não envia notificações. |
-| `3` | **Proposta** | 🟢 **Disponível** — envia uma notificação a cada atualização da proposta. |
-
-<Warning>
-  Os tipos Cliente (`1`) e Simulação (`2`) podem ser configurados, mas não enviam notificações. Atualmente, apenas o tipo Proposta (`3`) está disponível.
-</Warning>
-
-## Tipos de autenticação
-
-| Valor | Significado |
-| --- | --- |
-| `1` | **Nenhuma** — a requisição é enviada sem credencial de autenticação. |
-| `2` | **Basic** — envia `Authorization: Basic {credencial}`, com `credencial` em Base64 de `usuario:senha`. |
-| `3` | **JWT** — envia `Authorization: Bearer {credencial}`. |
-
-<Note>
-  A credencial é obrigatória para Basic e JWT, com até 2048 caracteres. Com `tipo_autenticacao` = 1, ela é ignorada. O tipo de autenticação e a credencial não podem ser alterados depois do cadastro. É permitido mais de um webhook por tipo.
-</Note>
-
-## Segredo de assinatura
-
-A resposta traz `segredo_assinatura`, usado para verificar a autenticidade das notificações recebidas. Ele é exibido **apenas nesta resposta** — guarde-o com segurança, pois não é possível consultá-lo novamente. Consulte [Verificação e segurança](/pages/webhooks/security).
+- A `url` precisa ser **HTTPS** e pública, com até 2048 caracteres: sem `localhost`, IP privado, usuário e senha ou `#fragmento`. Senão, retorna `422` com `Organization.Webhook.InvalidEndpoint`. Uma URL que não é absoluta retorna `400` com `Validation.Url.Invalid`.
+- Só o `tipo` 3 (Proposta) envia notificações no momento.
+- A `credencial` é obrigatória para Basic e JWT, com até 2048 caracteres. Com `tipo_autenticacao` = 1, ela é ignorada.
+- O tipo de autenticação e a credencial não podem ser alterados depois do cadastro.
+- Você pode ter mais de um webhook do mesmo tipo.

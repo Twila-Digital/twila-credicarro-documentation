@@ -2,3 +2,11 @@
 title: 'Criar simulação de financiamento'
 openapi: "POST /v1/proposal/simulation/financing"
 ---
+
+Calcula as condições de financiamento e retorna **uma opção para cada prazo elegível**, cada uma com o seu `id_simulacao`.
+
+## Regras
+
+- O cliente precisa estar [cadastrado](/pages/customer/unified) antes da simulação.
+- `valorEntrada` pode ser `0` e precisa deixar ao menos 10% de `valorVeiculo` para financiar.
+- Só voltam os prazos em que a entrada atinge a [entrada mínima](/pages/simulation/range-financing). Se nenhum prazo servir, retorna `422` com `Proposal.DownPaymentInvalid`.

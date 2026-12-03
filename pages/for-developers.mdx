@@ -1,117 +1,77 @@
 ---
 title: 'Para desenvolvedores'
-description: 'Visão técnica da API da Credicarro — ambientes, autenticação, formato de respostas e erros'
+description: 'O roteiro da integração, do pedido de credenciais à primeira proposta em produção'
 icon: 'code'
 ---
 
+A API da Credicarro é REST, autenticada por Bearer token, com campos JSON em português. Com um cliente HTTP e as credenciais de staging, você já consegue levar uma proposta do cadastro do cliente ao pagamento.
+
 <Tip>
-  Esta seção é para quem vai **integrar tecnicamente**. Se você quer entender o produto antes, veja [Para lojistas](/pages/concepts/overview). Se quer ver a ordem das chamadas, vá direto para o [fluxo de integração](/pages/v2/overview).
+  Quer entender o produto antes de integrar? Comece por [Para lojistas](/pages/concepts/overview).
 </Tip>
 
-## Em uma frase
+## Roteiro da integração
 
-A API da Credicarro é REST, autenticada por Bearer token, com campos JSON em português e o mesmo formato de resposta em toda a superfície — um cliente HTTP e um token já bastam para integrar.
+<Steps>
+  <Step title="Peça as credenciais de staging">
+    Escreva para [atendimento@credicarro.com.br](mailto:atendimento@credicarro.com.br) pedindo o `clientId`, o `clientSecret` e o cadastro das lojas (CNPJ) que você vai usar nos testes. Veja [Ambiente de testes](/pages/development).
+  </Step>
+  <Step title="Leia as convenções">
+    URLs base, formato dos campos, paginação e erros valem para todas as rotas. Veja [Convenções da API](/pages/reference/introduction).
+  </Step>
+  <Step title="Siga o fluxo da proposta">
+    O [fluxo de integração](/pages/v2/overview) mostra a ordem das chamadas. Os guias trazem cada requisição e resposta.
+  </Step>
+  <Step title="Trate erros e retentativas">
+    Use o campo `tipo` dos erros e envie `Idempotency-Key` nas rotas que criam registros. Veja [Erros e idempotência](/pages/errors).
+  </Step>
+  <Step title="Vá para produção">
+    Com o fluxo validado no staging, siga o checklist de [Ir para produção](/pages/production).
+  </Step>
+</Steps>
 
-<Card title="Não é a página de referência de endpoints" icon="circle-info" horizontal>
-  Esta página explica os conceitos que atravessam toda a API. Para o contrato de cada endpoint, use as abas **Autenticação**, **Proposta** e **Webhooks**, as [convenções da API](/pages/reference/introduction) ou o arquivo [OpenAPI](/openapi.yaml).
-</Card>
+## Guias passo a passo
 
-## Ambientes
+<CardGroup cols={2}>
+  <Card title="Integrar um financiamento" icon="car" href="/pages/guides/financing-integration">
+    Todas as chamadas, do token à proposta finalizada.
+  </Card>
+  <Card title="Integrar um refinanciamento" icon="money-bill-transfer" href="/pages/guides/refinancing-integration">
+    Faixa refinanciável e conta de recebimento do cliente.
+  </Card>
+  <Card title="Integrar uma intermediação" icon="handshake" href="/pages/guides/intermediation-integration">
+    Aceite e etapas do vendedor terceiro.
+  </Card>
+  <Card title="Enviar documentos" icon="file-arrow-up" href="/pages/guides/document-upload">
+    Base64, idempotência e correção de documentos recusados.
+  </Card>
+</CardGroup>
 
-| Ambiente | Base URL | Uso |
-| --- | --- | --- |
-| Staging | `https://api.staging.credicarro.com.br/integration` | Testes, sem afetar produção — veja [ambiente de desenvolvimento](/pages/development) |
-| Produção | `https://api.credicarro.com.br/integration` | Propostas reais |
+## Onde fica cada endpoint
 
-O ambiente é determinado pela URL base que você chama — as credenciais (`ClientId`/`ClientSecret`) são específicas de cada ambiente.
+Os endpoints ficam nas abas de domínio. Cada grupo começa com uma visão geral do recurso e segue com as rotas, que você pode testar no playground.
 
-## Autenticação
+| Aba | O que tem |
+| --- | --- |
+| [Autenticação](/pages/authentication) | Geração do token de acesso. |
+| [Proposta](/pages/v2/overview) | Fluxo, etapas e status, cliente, simulação e proposta. |
+| [Webhooks](/pages/webhooks) | Cadastro, assinatura, payload, histórico e reenvio das notificações. |
 
-Toda requisição autenticada usa um Bearer token, obtido via `ClientId`/`ClientSecret` solicitados ao nosso suporte.
+O contrato completo também está no arquivo [OpenAPI](/openapi.yaml).
 
-```bash
-curl -X POST https://api.staging.credicarro.com.br/integration/v1/authentication/accesstoken \
-  -H "Content-Type: application/json" \
-  -d '{ "clientId": "<client-id>", "clientSecret": "<client-secret>" }'
-```
-
-<Card title="Fluxo completo de autenticação" icon="key" href="/pages/authentication" horizontal>
-  Veja a resposta completa e as boas práticas de segurança.
-</Card>
-
-## Formato das respostas
-
-Os campos JSON são em português. Listas paginadas seguem sempre o mesmo formato:
-
-```json
-{
-  "itens": [ ],
-  "pagina": {
-    "numero": 1,
-    "tamanho": 10,
-    "total": 45,
-    "tem_proximo": true,
-    "tem_anterior": false
-  }
-}
-```
-
-## Erros
-
-As respostas de erro trazem os campos `tipo` (código estável do erro), `titulo`, `status` e `detalhe`. Quando o erro é de um campo, vem também `campo`. As exceções são o `401`, que vem sem corpo, e falhas inesperadas, que podem vir no formato padrão Problem Details.
-
-<Card title="Formato completo de erro e Idempotency-Key" icon="triangle-exclamation" href="/pages/errors" horizontal>
-  Veja o formato de erro, os status HTTP e o reenvio seguro de operações.
-</Card>
-
-## Idempotência
-
-As rotas de cliente, simulação, proposta e documento aceitam o cabeçalho `Idempotency-Key`: reenviar a mesma chave com o mesmo corpo retorna o resultado original em vez de repetir a operação. No [envio de documentos](/pages/v2/proposal/document) o cabeçalho é obrigatório.
-
-## Troubleshooting
+## Problemas comuns
 
 <AccordionGroup>
   <Accordion title="401 Unauthorized" icon="lock">
-    O token não foi enviado, é inválido ou expirou. Gere um novo token — veja [Autenticação](/pages/authentication).
+    O token não foi enviado, é inválido ou expirou. Gere um novo token. Veja [Autenticação](/pages/authentication).
   </Accordion>
   <Accordion title="404 em uma proposta que existe" icon="magnifying-glass">
-    A proposta pode pertencer a outro parceiro, ou o token pode ser de outro ambiente (staging x produção).
+    A proposta pode ser de outro parceiro, ou o token pode ser de outro ambiente (staging ou produção).
   </Accordion>
-  <Accordion title="409 Conflict em POST" icon="ban">
-    Uma `Idempotency-Key` já usada com um corpo diferente. Gere uma nova chave para uma nova operação — veja [Erros e idempotência](/pages/errors).
+  <Accordion title="409 Conflict em um POST" icon="ban">
+    A `Idempotency-Key` já foi usada com um corpo diferente. Gere uma chave nova para cada operação nova. Veja [Erros e idempotência](/pages/errors).
   </Accordion>
   <Accordion title="404 ou 422 na simulação" icon="store">
-    `404` (`Store.Integration.NotFound`): o `cnpjLoja` não existe ou não está vinculado ao seu cadastro de parceiro. `422` (`Store.Integration.Intermediation` ou `Store.Integration.IntermediationV1`): a loja tem contrato de intermediação. A intermediação só é aceita no financiamento, pelas rotas `/v2/proposal/...`. Veja o [guia de intermediação](/pages/guides/intermediation-integration).
+    `404` com `Store.Integration.NotFound`: o `cnpjLoja` não existe ou não está vinculado ao seu cadastro. `422` com `Store.Integration.Intermediation` ou `Store.Integration.IntermediationV1`: a loja tem contrato de intermediação, que só é aceito no financiamento pelas rotas `/v2/proposal/...`. Veja o [guia de intermediação](/pages/guides/intermediation-integration).
   </Accordion>
 </AccordionGroup>
-
-## Boas práticas de segurança
-
-<Card icon="shield-halved" horizontal>
-  * Armazene `ClientId`/`ClientSecret` em variáveis de ambiente ou um gerenciador de segredos — nunca no código-fonte
-  * Nunca exponha o `ClientSecret` em código client-side (app mobile, SPA)
-  * A Credicarro nunca solicita suas credenciais por e-mail ou telefone
-</Card>
-
-## Por onde continuar
-
-<CardGroup cols={3}>
-  <Card title="Fluxo da proposta" icon="arrow-right-arrow-left" href="/pages/v2/overview">
-    A ordem de chamadas do início ao fim.
-  </Card>
-  <Card title="Guia de financiamento" icon="car" href="/pages/guides/financing-integration">
-    Todas as chamadas de um financiamento, com exemplos.
-  </Card>
-  <Card title="Guia de refinanciamento" icon="money-bill-transfer" href="/pages/guides/refinancing-integration">
-    Inclui a conta de recebimento.
-  </Card>
-  <Card title="Envio de documentos" icon="file-arrow-up" href="/pages/guides/document-upload">
-    Base64, idempotência e correção.
-  </Card>
-  <Card title="Etapas e status" icon="list-check" href="/pages/v2/steps">
-    O significado de cada código da proposta.
-  </Card>
-  <Card title="Webhooks" icon="bell" href="/pages/webhooks">
-    Notificações em tempo real sobre a proposta.
-  </Card>
-</CardGroup>

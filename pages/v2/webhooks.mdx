@@ -4,11 +4,11 @@ description: 'Notificações com o retrato completo da proposta a cada mudança'
 icon: 'webhook'
 ---
 
-Cada webhook ativo do tipo **Proposal** (`tipo` = 3) recebe o retrato atual da proposta sempre que muda o status, uma etapa ou um documento. Este retrato é enviado para propostas criadas por `POST /v2/proposal`.
+Cada webhook ativo do tipo Proposta (`tipo` = 3) recebe o retrato atual da proposta sempre que muda o status, uma etapa ou um documento. Este retrato é enviado para propostas criadas por `POST /v2/proposal`.
 
-Cadastre e gerencie seus webhooks pela API em [Cadastrar webhook](/pages/webhook/create). Autenticação, assinatura e retentativas funcionam como descrito em [Verificação e segurança](/pages/webhooks/security).
+Para cadastrar o webhook, veja [Cadastrar webhook](/pages/webhook/create). Assinatura HMAC, respostas e retentativas estão em [Verificação e segurança](/pages/webhooks/security).
 
-## <Icon icon="code" type="solid"/> Payload
+## Payload
 
 ```json
 {
@@ -68,7 +68,7 @@ Cadastre e gerencie seus webhooks pela API em [Cadastrar webhook](/pages/webhook
 
 O formato de `status_ativo`, `etapas_concluidas`, `documentos` e `vendedor` é o mesmo da [consulta da proposta](/pages/v2/proposal/get). O webhook não traz o campo `intermediacao`: na intermediação, consulte a proposta. Os campos sem valor vêm com `null`.
 
-## <Icon icon="clone" type="solid"/> Entregas repetidas
+## Entregas repetidas
 
 <Card title="Trate o webhook como idempotente" icon="shield-check" horizontal>
   - Cada notificação traz o header `Idempotency-Key`. Uma retentativa da mesma notificação usa a mesma chave.

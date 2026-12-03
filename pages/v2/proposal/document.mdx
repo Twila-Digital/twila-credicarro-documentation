@@ -3,30 +3,15 @@ title: 'Enviar documento'
 openapi: "POST /v2/proposal/{propostaId}/document"
 ---
 
-Envia **um** documento do comprador, do vendedor ou da loja, em Base64. Aceito quando a etapa ativa do participante for `ENVIO_DOCUMENTOS` (com a proposta aprovada) ou `CORRECAO_DOCUMENTOS` (só para tipos com status `INVALIDO`). Retorna `204 No Content`.
-
-**Exemplo:**
-```json
-{
-  "participante": "COMPRADOR",
-  "tipoDocumento": 1,
-  "nomeArquivo": "cnh-comprador.pdf",
-  "conteudoBase64": "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoK..."
-}
-```
+Envia **um** documento do comprador, do vendedor ou da loja, em Base64. Chame quando a etapa ativa do participante for `ENVIO_DOCUMENTOS` ou `CORRECAO_DOCUMENTOS`. O [guia de envio de documentos](/pages/guides/document-upload) traz os tipos por participante e o fluxo de correção.
 
 <Warning>
-  O header `Idempotency-Key` é **obrigatório**. Use a mesma chave nas retentativas do mesmo envio.
+  O header `Idempotency-Key` é **obrigatório**. Gere uma chave por envio e repita a mesma chave nas retentativas desse envio.
 </Warning>
 
-<Tip title="Arquivo" horizontal>
-  PDF, JPG/JPEG ou PNG, até 10 MiB decodificado, Base64 puro (sem prefixo `data:`).
-</Tip>
+## Regras
 
-<Tip title="Intermediação" horizontal>
-  Os documentos do vendedor vão com `participante` = `VENDEDOR`, na etapa `ENVIO_DOCUMENTOS` do vendedor. Na intermediação, a loja não envia documentos.
-</Tip>
-
-<Card title="Guia de envio de documentos" icon="file-arrow-up" href="/pages/guides/document-upload" horizontal>
-  Tipos por participante, exemplo completo e o fluxo de correção.
-</Card>
+- Arquivo PDF, JPG/JPEG ou PNG, com até 10 MiB depois de decodificado, em Base64 puro (sem o prefixo `data:`).
+- Na `CORRECAO_DOCUMENTOS`, envie só os tipos com status `INVALIDO`.
+- Na intermediação, os documentos do vendedor vão com `participante` = `VENDEDOR`. A loja não envia documentos.
+- Retorna `204 No Content`. Um novo envio do mesmo tipo e participante substitui o anterior.

@@ -25,19 +25,7 @@ Fora dessas etapas, a API retorna `422` com `Document.InvalidProposalStage`.
 
 ## Tipos aceitos
 
-| Código | Tipo | Comprador | Vendedor | Loja |
-| --- | --- | :---: | :---: | :---: |
-| 1 | `CNH` | ✓ | ✓ | |
-| 2 | `CPF` | | ✓ | |
-| 3 | `RG` | | ✓ | |
-| 4 | `COMPROVANTE_RENDA` | ✓ | | |
-| 5 | `COMPROVANTE_RESIDENCIA` | ✓ | ✓ | |
-| 6 | `DOCUMENTO_VEICULO` | ✓ | ✓ | ✓ |
-| 7 | `CNH_DIGITAL` | ✓ | ✓ | |
-| 8 | `LAUDO_ECV` | | ✓ | ✓ |
-| 9 | `LAUDO_VISTORIA` | ✓ | ✓ | |
-| 11 | `CARTAO_CNPJ` | | ✓ | |
-| 57 | `ATPV` | ✓ | | |
+O `tipoDocumento` usa os códigos da tabela [Tipos de documento](/pages/v2/steps#tipos-de-documento), que mostra também quais tipos cada participante pode enviar.
 
 ## Regras do arquivo
 
@@ -47,8 +35,6 @@ Fora dessas etapas, a API retorna `422` com `Document.InvalidProposalStage`.
 - A extensão precisa corresponder ao conteúdo real do arquivo
 - `conteudoBase64` em Base64 puro, **sem** o prefixo `data:application/pdf;base64,`
 - Header `Idempotency-Key` **obrigatório**
-
----
 
 ## Exemplo
 
@@ -67,15 +53,11 @@ curl -X POST https://api.staging.credicarro.com.br/integration/v2/proposal/{prop
 
 Para montar o `conteudoBase64`, leia os bytes do arquivo e codifique em Base64 padrão, sem quebras de linha e sem o prefixo `data:`.
 
-Gere a chave uma vez por envio — por exemplo, um UUID salvo junto ao registro do documento no seu sistema — e passe a mesma chave em todas as tentativas desse envio.
-
 Resposta: `204 No Content`, sem corpo. O documento entra com status `RECEBIDO` e passa por análise. Um novo envio do mesmo tipo e participante substitui o anterior.
 
 <Warning>
   Gere a `Idempotency-Key` **uma vez por envio** e reaproveite a mesma chave nas retentativas desse envio. Com a mesma chave e o mesmo conteúdo, um envio bem-sucedido nas últimas 24 horas não é processado de novo. Uma chave nova a cada tentativa reenvia e substitui o documento.
 </Warning>
-
----
 
 ## Correção de documentos
 
@@ -110,8 +92,6 @@ Quando um documento é recusado, o participante vai para `CORRECAO_DOCUMENTOS` e
   </Step>
 </Steps>
 
----
-
 ## Erros
 
 Erros de formato retornam `400`, com o campo em `campo`:
@@ -120,8 +100,8 @@ Erros de formato retornam `400`, com o campo em `campo`:
 | --- | --- |
 | `Validation.Field.Required` | Envie o campo indicado em `campo` (inclusive o header `Idempotency-Key`). |
 | `Validation.IdempotencyKey.Invalid` | Use uma `Idempotency-Key` de 1 a 200 caracteres. |
-| `Validation.Field.InvalidOption` | Use `COMPRADOR`, `VENDEDOR` ou `LOJA` e um `tipoDocumento` da tabela. |
-| `Validation.Document.TypeNotAllowed` | O tipo não é aceito para o participante. Confira a tabela. |
+| `Validation.Field.InvalidOption` | Use `COMPRADOR`, `VENDEDOR` ou `LOJA` e um `tipoDocumento` da [tabela de tipos](/pages/v2/steps#tipos-de-documento). |
+| `Validation.Document.TypeNotAllowed` | O tipo não é aceito para o participante. Confira a [tabela de tipos](/pages/v2/steps#tipos-de-documento). |
 | `Validation.File.InvalidName` | Use só o nome do arquivo, sem caminho, com até 255 caracteres. |
 | `Validation.File.InvalidExtension` | Use `.pdf`, `.jpg`, `.jpeg` ou `.png`. |
 | `Validation.File.InvalidBase64` | Remova o prefixo `data:` e quebras de linha. |

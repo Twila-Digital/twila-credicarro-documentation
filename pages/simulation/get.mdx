@@ -3,4 +3,8 @@ title: 'Buscar simulação'
 openapi: "GET /v1/proposal/simulation/{simulacaoId}"
 ---
 
-Consulta uma simulação pelo `id_simulacao`, de qualquer tipo de simulação feita pelo parceiro.
+Consulta uma simulação do parceiro pelo `id_simulacao`, seja de financiamento ou de refinanciamento.
+
+## Regras
+
+- Uma simulação inexistente ou de outro parceiro retorna `404` com `Simulation.Access.NotFound`.

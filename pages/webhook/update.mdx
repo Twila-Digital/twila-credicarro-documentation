@@ -3,8 +3,14 @@ title: 'Editar webhook'
 openapi: "PUT /v1/webhook/{webhookId}"
 ---
 
-Altera o tipo, a URL e o status de um webhook. `tipo` e `url` são sempre obrigatórios. Para pausar sem excluir, reenvie o `tipo` e a `url` atuais com `status` = 2.
+Altera o tipo, a URL e o status de um webhook.
 
 <Warning>
   A autenticação (tipo e credencial) não pode ser alterada. Para trocá-la, exclua o webhook e cadastre outro.
 </Warning>
+
+## Regras
+
+- `tipo` e `url` são sempre obrigatórios.
+- Para pausar sem excluir, reenvie o `tipo` e a `url` atuais com `status` = 2.
+- Duas edições ao mesmo tempo retornam `409` com `Organization.Webhook.ConcurrencyConflict`. Tente de novo.

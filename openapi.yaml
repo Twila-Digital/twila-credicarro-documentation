@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API Credicarro
-  description: API para gerenciamento de cobranças e pagamentos usando o Credicarro.
+  description: API de integração da Credicarro para financiamento e refinanciamento de veículos.
   version: 1.0.0
 servers:
   - url: https://api.staging.credicarro.com.br/integration

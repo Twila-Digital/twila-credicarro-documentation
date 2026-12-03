@@ -3,8 +3,9 @@ title: 'Faixa refinanciável'
 openapi: "GET /v2/proposal/simulation/range/refinancing"
 ---
 
-Retorna o **valor mínimo e máximo** que pode ser pedido em cada prazo de refinanciamento de uma placa, na loja informada.
+Retorna o **valor mínimo e máximo** que pode ser pedido em cada prazo de refinanciamento para uma placa, na loja informada em `cnpjLoja`.
 
-<Tip title="Valide antes de simular" horizontal>
-  Um `valorSolicitado` fora desta faixa é recusado na simulação com `422` (`Proposal.RequestAmountInvalid` ou `Simulation.Refinancing.AmountOutOfRange`).
-</Tip>
+## Regras
+
+- O `cnpjLoja` precisa estar vinculado ao seu cadastro. Senão, retorna `404` com `Store.Integration.NotFound`.
+- Um `valorSolicitado` fora desta faixa é recusado na simulação com `422` (`Proposal.RequestAmountInvalid` ou `Simulation.Refinancing.AmountOutOfRange`).

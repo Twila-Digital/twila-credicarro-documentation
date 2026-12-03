@@ -4,9 +4,9 @@ description: 'Formato de erros, status HTTP, códigos de erro e reenvio seguro'
 icon: 'triangle-exclamation'
 ---
 
-## <Icon icon="triangle-exclamation" type="solid"/> Formato de erro
+## Formato de erro
 
-Os erros retornados pela API seguem o formato abaixo, com campos em português. Um campo inválido retorna o primeiro erro encontrado, com o nome do campo em `campo`:
+Os erros seguem o formato abaixo, com campos em português. Um campo inválido retorna o primeiro erro encontrado, com o nome do campo em `campo`:
 
 ```json
 {
@@ -38,16 +38,16 @@ Um erro de regra de negócio vem sem `campo`:
 | `campo` | Campo da requisição relacionado ao erro, quando houver (por exemplo, `endereco.cep`). |
 | `erros` | Lista com `codigo`, `mensagem` e `campo`. Aparece só quando o JSON enviado está malformado ou tem um valor de tipo errado (`codigo` = `Validation.InvalidFormat`). |
 
-## <Icon icon="list" type="solid"/> Status HTTP
+## Status HTTP
 
 | Status | Quando ocorre | Repetir? |
 | --- | --- | --- |
-| `400` | Dados inválidos (formato, campo obrigatório ausente). | Não — corrija o corpo |
+| `400` | Dados inválidos (formato, campo obrigatório ausente). | Não. Corrija o corpo |
 | `401` | Token ausente, inválido ou expirado. | Gere um novo token e repita |
-| `403` | Integração inativa ou parceiro não encontrado. Pode ocorrer em qualquer rota autenticada. | Não — fale com o time Credicarro |
+| `403` | Integração inativa ou parceiro não encontrado. Pode ocorrer em qualquer rota autenticada. | Não. Fale com o time Credicarro |
 | `404` | Recurso não encontrado ou de outro parceiro (proposta, simulação, cliente, loja ou webhook). | Não |
-| `409` | CPF, e-mail ou celular já cadastrado, `Idempotency-Key` reutilizada com outro conteúdo ou edição simultânea de webhook. | Não — trate pelo `tipo` |
-| `422` | Regra de negócio não atendida (por exemplo, refinanciamento em loja com intermediação ou cadastro do cliente incompleto). | Não — trate pelo `tipo` |
+| `409` | CPF, e-mail ou celular já cadastrado, `Idempotency-Key` reutilizada com outro conteúdo ou edição simultânea de webhook. | Não. Trate pelo `tipo` |
+| `422` | Regra de negócio não atendida (por exemplo, refinanciamento em loja com intermediação ou cadastro do cliente incompleto). | Não. Trate pelo `tipo` |
 | `500` | Erro inesperado. | Sim, com a mesma `Idempotency-Key` |
 | `502` | Falha ao comunicar com um serviço interno ou externo. | Sim, com espera crescente |
 | `503` | Serviço temporariamente indisponível. | Sim, com espera crescente |
@@ -56,7 +56,7 @@ Um erro de regra de negócio vem sem `campo`:
   Respostas `401` de token ausente ou inválido são devolvidas sem corpo. Falhas inesperadas (`500`, e alguns `502`) podem vir no formato padrão Problem Details, com os campos `type`, `title`, `status` e `detail`.
 </Note>
 
-## <Icon icon="hashtag" type="solid"/> Códigos de erro
+## Códigos de erro
 
 Os códigos abaixo chegam em `tipo`.
 
@@ -198,13 +198,13 @@ Erros das rotas do vendedor da [intermediação](/pages/guides/intermediation-in
   Trate os códigos que fazem sentido para o seu fluxo e tenha um tratamento genérico por status para os demais. Novos códigos podem ser adicionados.
 </Tip>
 
-## <Icon icon="repeat" type="solid"/> Reenvio seguro com Idempotency-Key
+## Reenvio seguro com Idempotency-Key
 
 As rotas listadas abaixo aceitam o cabeçalho `Idempotency-Key`. Ele permite repetir uma requisição com segurança após um timeout ou erro de rede, sem criar registros duplicados.
 
 <Steps>
   <Step title="Gere uma chave única por operação">
-    Antes de chamar a API, gere um identificador único para aquela operação. A chave deve ter de 1 a 200 caracteres — recomendamos um UUID.
+    Antes de chamar a API, gere um identificador único para aquela operação. A chave tem de 1 a 200 caracteres. Use um UUID.
   </Step>
   <Step title="Envie a chave no cabeçalho">
     Inclua `Idempotency-Key: <sua-chave>` na requisição.

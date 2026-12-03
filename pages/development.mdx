@@ -4,35 +4,33 @@ description: 'Como usar o staging para validar a integração sem afetar produç
 icon: 'flask'
 ---
 
-Toda integração começa no **staging**: um ambiente isolado da produção, onde você testa o fluxo completo sem gerar propostas reais.
+Toda integração começa no **staging**, um ambiente isolado da produção. Nele você testa o fluxo completo sem gerar propostas reais.
 
 | | Staging | Produção |
 | --- | --- | --- |
-| Base URL | `https://api.staging.credicarro.com.br/integration` | `https://api.credicarro.com.br/integration` |
+| URL base | `https://api.staging.credicarro.com.br/integration` | `https://api.credicarro.com.br/integration` |
 | Credenciais | Próprias do staging | Próprias da produção |
-| Propostas | Simuladas — nenhuma operação real | Reais |
+| Propostas | De teste, sem operação real | Reais |
 | Webhooks | Recebem só eventos do staging | Recebem só eventos reais |
 
 <Warning>
   As credenciais e os webhooks de um ambiente **não funcionam** no outro. Um token de staging retorna `401` em produção.
 </Warning>
 
----
-
-## <Icon icon="key" type="solid"/> Primeiros passos
+## Primeiros passos
 
 <Steps>
   <Step title="Peça as credenciais de staging">
-    Solicite o `clientId` e o `clientSecret` de staging em atendimento@credicarro.com.br. Peça também o cadastro da(s) loja(s) que você vai usar nos testes (`cnpjLoja`).
+    Peça o `clientId` e o `clientSecret` de staging em [atendimento@credicarro.com.br](mailto:atendimento@credicarro.com.br), junto com o cadastro das lojas (`cnpjLoja`) que você vai usar nos testes.
   </Step>
   <Step title="Gere um token">
     Use as credenciais em [Gerar token de acesso](/pages/authentication).
   </Step>
   <Step title="Cadastre um webhook">
-    Cadastre uma URL do tipo Proposta (`tipo` = 3) em [Cadastrar webhook](/pages/webhook/create). Guarde o `segredo_assinatura`.
+    Cadastre uma URL do tipo Proposta (`tipo` = 3) em [Cadastrar webhook](/pages/webhook/create) e guarde o `segredo_assinatura`.
   </Step>
   <Step title="Rode o fluxo completo">
-    Siga o [guia de financiamento](/pages/guides/financing-integration) ou o [de refinanciamento](/pages/guides/refinancing-integration).
+    Siga o [guia de financiamento](/pages/guides/financing-integration) ou o [guia de refinanciamento](/pages/guides/refinancing-integration).
   </Step>
 </Steps>
 
@@ -40,9 +38,7 @@ Toda integração começa no **staging**: um ambiente isolado da produção, ond
   Para receber webhooks durante o desenvolvimento, exponha seu servidor local com uma ferramenta de túnel (como ngrok ou Cloudflare Tunnel) e cadastre a URL pública gerada.
 </Tip>
 
----
-
-## <Icon icon="list-check" type="solid"/> O que testar
+## O que testar
 
 <AccordionGroup>
   <Accordion title="Caminho feliz" icon="circle-check">
@@ -71,14 +67,12 @@ Toda integração começa no **staging**: um ambiente isolado da produção, ond
   </Accordion>
 </AccordionGroup>
 
----
-
-## <Icon icon="arrow-right" type="solid"/> Próximo passo
+## Próximo passo
 
 <Card title="Ir para produção" icon="rocket" href="/pages/production" horizontal>
   Quando o fluxo estiver validado, siga o checklist para processar propostas reais.
 </Card>
 
-<Card title="Precisa de ajuda?" icon="headset" horizontal>
-  Nossa equipe está disponível para ajudar no desenvolvimento. Escreva para atendimento@credicarro.com.br.
+<Card title="Precisa de ajuda?" icon="headset" href="mailto:atendimento@credicarro.com.br" horizontal>
+  O time Credicarro ajuda durante o desenvolvimento. Escreva para atendimento@credicarro.com.br.
 </Card>

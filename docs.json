@@ -31,6 +31,10 @@
     {
       "source": "/pages/webhook/audit-chart",
       "destination": "/pages/webhook/audit"
+    },
+    {
+      "source": "/pages/webhook/reference",
+      "destination": "/pages/webhooks"
     }
   ],
   "navigation": {
@@ -82,13 +86,13 @@
             "tab": "Para desenvolvedores",
             "groups": [
               {
-                "group": "Integração",
+                "group": "Primeiros passos",
                 "pages": [
                   "pages/for-developers",
                   "pages/reference/introduction",
                   "pages/development",
-                  "pages/production",
-                  "pages/errors"
+                  "pages/errors",
+                  "pages/production"
                 ]
               },
               {
@@ -119,7 +123,7 @@
                 ]
               },
               {
-                "group": "Autenticação",
+                "group": "Endpoints",
                 "pages": [
                   "pages/authentication/accesstoken"
                 ]
@@ -130,7 +134,7 @@
             "tab": "Proposta",
             "groups": [
               {
-                "group": "Fluxo",
+                "group": "Visão geral",
                 "pages": [
                   "pages/v2/overview",
                   "pages/v2/steps"
@@ -186,24 +190,18 @@
               {
                 "group": "Visão geral",
                 "pages": [
-                  "pages/webhooks",
-                  "pages/webhook/reference"
+                  "pages/webhooks"
                 ]
               },
               {
-                "group": "Segurança",
+                "group": "Notificações",
                 "pages": [
+                  "pages/v2/webhooks",
                   "pages/webhooks/security"
                 ]
               },
               {
-                "group": "Eventos",
-                "pages": [
-                  "pages/v2/webhooks"
-                ]
-              },
-              {
-                "group": "Webhooks",
+                "group": "Endpoints",
                 "pages": [
                   "pages/webhook/create",
                   "pages/webhook/list",
@@ -270,13 +268,13 @@
             "tab": "Para desenvolvedores",
             "groups": [
               {
-                "group": "Integração",
+                "group": "Primeiros passos",
                 "pages": [
                   "pages/for-developers",
                   "pages/reference/introduction",
                   "pages/development",
-                  "pages/production",
-                  "pages/errors"
+                  "pages/errors",
+                  "pages/production"
                 ]
               },
               {
@@ -298,7 +296,7 @@
                 ]
               },
               {
-                "group": "Autenticação",
+                "group": "Endpoints",
                 "pages": [
                   "pages/authentication/accesstoken"
                 ]
@@ -309,7 +307,7 @@
             "tab": "Proposta",
             "groups": [
               {
-                "group": "Fluxo",
+                "group": "Visão geral",
                 "pages": [
                   "pages/v1/overview"
                 ]
@@ -353,17 +351,18 @@
               {
                 "group": "Visão geral",
                 "pages": [
-                  "pages/v1/webhooks"
+                  "pages/webhooks"
                 ]
               },
               {
-                "group": "Segurança",
+                "group": "Notificações",
                 "pages": [
+                  "pages/v1/webhooks",
                   "pages/webhooks/security"
                 ]
               },
               {
-                "group": "Webhooks",
+                "group": "Endpoints",
                 "pages": [
                   "pages/webhook/create",
                   "pages/webhook/list",

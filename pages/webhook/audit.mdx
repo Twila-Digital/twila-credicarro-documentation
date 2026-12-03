@@ -32,10 +32,9 @@ Lista os envios de webhook do parceiro, de forma paginada. Cada item traz o corp
 | `status_http` | Status HTTP devolvido pela sua URL. `null` quando não houve resposta (por exemplo, tempo esgotado). |
 | `data_criacao` | Data e hora do envio. |
 
-<Tip title="Filtros" horizontal>
-  Todos os filtros são opcionais e podem ser combinados. Filtre por `status_http` para achar as falhas e por `id_proposta` ou `numero_proposta` para ver todos os envios de uma proposta.
-</Tip>
+## Filtros
 
-<Note>
-  Uma data sem horário em `data_inicial` começa no início do dia. Em `data_final`, inclui o dia inteiro. Cada retentativa automática e cada reenvio aparecem como um item próprio.
-</Note>
+- Todos os filtros são opcionais e podem ser combinados.
+- Use `status_http` para achar as falhas e `id_proposta` ou `numero_proposta` para ver todos os envios de uma proposta.
+- Uma data sem horário em `data_inicial` começa no início do dia. Em `data_final`, inclui o dia inteiro.
+- Cada retentativa automática e cada reenvio aparecem como um item próprio.
