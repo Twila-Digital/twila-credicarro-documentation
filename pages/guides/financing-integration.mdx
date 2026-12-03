@@ -7,7 +7,7 @@ icon: 'car'
 Este guia leva uma proposta de **financiamento** do começo ao fim no staging. Cada passo traz a requisição e a resposta.
 
 <Info>
-  Antes de começar, tenha as credenciais de staging e um `cnpjLoja` vinculado ao seu cadastro. Veja [Ambiente de testes](/pages/development). Se a loja tiver contrato de intermediação, siga também o [guia de intermediação](/pages/guides/intermediation-integration). Os valores dos exemplos são ilustrativos.
+  Antes de começar, tenha as credenciais de staging e um `cnpjLoja` vinculado ao seu cadastro. Veja [Ambiente de testes](/pages/development). Se a loja tiver contrato de intermediação, siga também o [guia de intermediação](/pages/guides/intermediation-integration).
 </Info>
 
 ## Visão geral
@@ -32,8 +32,6 @@ sequenceDiagram
 ```
 
 Nos exemplos, `$BASE` é `https://api.staging.credicarro.com.br/integration` e `$TOKEN` é o token de acesso.
-
----
 
 <Steps>
   <Step title="Gere o token">
@@ -188,7 +186,7 @@ Nos exemplos, `$BASE` é `https://api.staging.credicarro.com.br/integration` e `
     | `responsavel_acao` | O que fazer |
     | --- | --- |
     | `INTEGRADOR` | Chame o endpoint da `etapa` (tabela abaixo). |
-    | `CLIENTE` | Oriente o cliente. Na `ANALISE_BIOMETRIA`, o cliente usa o link recebido da Credicarro — ou o `link_biometria` da [consulta da proposta](/pages/v2/proposal/get), se a sua integração conduz o contato. |
+    | `CLIENTE` | Oriente o cliente. Na `ANALISE_BIOMETRIA`, o cliente usa o link recebido da Credicarro, ou o `link_biometria` da [consulta da proposta](/pages/v2/proposal/get), se a sua integração conduz o contato. |
     | `CREDICARRO` | Aguarde. |
     | `NENHUM` | A proposta foi encerrada. |
 
@@ -239,8 +237,6 @@ Nos exemplos, `$BASE` é `https://api.staging.credicarro.com.br/integration` e `
     O cliente faz a biometria pelo link que a Credicarro envia por WhatsApp e e-mail na aprovação (ou pelo `link_biometria`, se a sua integração conduz o contato com o cliente). Depois, a Credicarro conclui o contrato e paga a loja. A proposta chega a `FINALIZADA` e o `responsavel_acao` passa a `NENHUM`.
   </Step>
 </Steps>
-
----
 
 ## Erros comuns neste fluxo
 

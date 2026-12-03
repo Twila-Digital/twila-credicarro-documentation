@@ -7,10 +7,8 @@ icon: 'lock'
 A API usa **Bearer token**. Você troca seu `clientId` e `clientSecret` por um token de acesso e envia esse token em todas as demais requisições.
 
 <Tip>
-  As credenciais (`clientId` e `clientSecret`) são geradas pelo time Credicarro. Peça as suas em atendimento@credicarro.com.br. Cada ambiente — staging e produção — tem as suas credenciais.
+  As credenciais (`clientId` e `clientSecret`) são geradas pelo time Credicarro. Peça as suas em [atendimento@credicarro.com.br](mailto:atendimento@credicarro.com.br). Staging e produção têm credenciais diferentes.
 </Tip>
-
----
 
 ## Gerar o token
 
@@ -40,8 +38,6 @@ curl -X POST https://api.staging.credicarro.com.br/integration/v1/authentication
 | `tipo_de_token` | Sempre `Bearer`. |
 | `escopo` | Escopo concedido ao token. |
 
----
-
 ## Usar o token
 
 Envie o token em todas as requisições, no header `Authorization`. O mesmo token vale para todas as rotas da API.
@@ -50,8 +46,6 @@ Envie o token em todas as requisições, no header `Authorization`. O mesmo toke
 curl https://api.staging.credicarro.com.br/integration/v2/proposal/{propostaId} \
   -H "Authorization: Bearer {token_de_acesso}"
 ```
-
----
 
 ## Reaproveite o token
 
@@ -64,8 +58,6 @@ Não gere um token por requisição. Guarde o token em cache e gere outro só qu
 <Note>
   Se uma chamada retornar `401`, gere um novo token e repita a chamada uma vez.
 </Note>
-
----
 
 ## Erros de autenticação
 
@@ -84,17 +76,15 @@ Em `POST /v1/authentication/accesstoken`:
 | `clientId` ou `clientSecret` ausente | `400` com `Validation.Field.Required` |
 | Credenciais inválidas ou integração inativa | `401` com `tipo` `Integration.Authentication.InvalidCredentials` |
 
----
-
 ## Boas práticas de segurança
 
 <Card icon="shield-halved" horizontal>
-  * Guarde `clientId` e `clientSecret` em variáveis de ambiente ou em um gerenciador de segredos — nunca no código-fonte
+  * Guarde `clientId` e `clientSecret` em variáveis de ambiente ou em um gerenciador de segredos, nunca no código-fonte
   * Gere o token só no seu backend. Nunca exponha o `clientSecret` em apps mobile ou páginas web
   * Não registre o token nem o `clientSecret` em logs
   * A Credicarro nunca pede suas credenciais por e-mail ou telefone
 </Card>
 
-<Card title="Ambientes" icon="server" horizontal>
-  Staging: `https://api.staging.credicarro.com.br/integration` · Produção: `https://api.credicarro.com.br/integration`. Veja [Ambiente de testes](/pages/development) e [Ir para produção](/pages/production).
+<Card title="URLs de cada ambiente" icon="server" href="/pages/reference/introduction#urls-base" horizontal>
+  As URLs de staging e produção estão em Convenções da API.
 </Card>

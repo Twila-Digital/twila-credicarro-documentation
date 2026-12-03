@@ -3,22 +3,13 @@ title: 'Simular financiamento sem CPF'
 openapi: "POST /v1/proposal/simulation/financing/without-cpf"
 ---
 
-Calcula as parcelas de um financiamento **sem CPF e sem cadastro de cliente**. Você informa a placa, o valor do veículo e a UF, e recebe **uma opção para cada prazo elegível**.
+Calcula as parcelas de um financiamento **sem CPF e sem cadastro do cliente**, só com placa, valor do veículo e UF. Retorna uma opção para cada prazo elegível.
 
-**Exemplo:**
-```json
-{
-  "placa": "ABC1D23",
-  "valorVeiculo": 45000,
-  "valorEntrada": 5000,
-  "uf": "SP"
-}
-```
-
-<Tip title="Entrada" horizontal>
-  `valorEntrada` é opcional. Sem ele, a simulação usa a entrada mínima da loja para o veículo. Se você informar um valor abaixo desse mínimo, a API retorna `422` com `Proposal.DownPaymentInvalid`. O mínimo de cada prazo volta em `valor_entrada_minima`.
-</Tip>
-
-<Note title="Só simulação" horizontal>
-  Nada é gravado: a resposta não tem `id_simulacao` e não serve para criar uma proposta. Para isso, faça uma [simulação de financiamento](/pages/simulation/create-financing) com o CPF do cliente.
+<Note>
+  Nada é gravado: a resposta não tem `id_simulacao` e não serve para criar proposta. Para isso, simule com o CPF do cliente.
 </Note>
+
+## Regras
+
+- `valorEntrada` é opcional. Sem ele, a simulação usa a entrada mínima do veículo.
+- Uma entrada abaixo do mínimo retorna `422` com `Proposal.DownPaymentInvalid`. O mínimo de cada prazo volta em `valor_entrada_minima`.

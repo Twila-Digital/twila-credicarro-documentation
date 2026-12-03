@@ -1,77 +1,95 @@
 ---
 title: 'Webhooks'
-description: 'Receba notificações sobre atualizações'
+description: 'Receba no seu sistema uma notificação a cada mudança da proposta'
 icon: 'webhook'
 ---
 
-Webhooks permitem que sua aplicação receba notificações em tempo real sobre eventos importantes da Credicarro.
+Um **webhook** é uma URL do seu sistema que recebe notificações da Credicarro. Com ele, você sabe quando a proposta muda de status, de etapa ou de documento, sem consultar a API o tempo todo.
 
-<Card title="Gerenciamento pela API" icon="gear" horizontal color="#25c2a0">
-  Os webhooks podem ser cadastrados, consultados, editados e excluídos diretamente pela API de integração.
-</Card>
+Os webhooks ficam vinculados ao parceiro do token e ao ambiente em que foram cadastrados: um webhook de staging recebe só eventos do staging, e um de produção, só eventos reais.
 
-## Disponibilidade dos webhooks
+## Endpoints
 
-**Legenda:** 🟢 **Disponível** · ⚪ **Sem envio no momento**
+| Endpoint | Para que serve |
+| --- | --- |
+| [`POST /v1/webhook`](/pages/webhook/create) | Cadastrar. Retorna o `segredo_assinatura`, só nesta resposta. |
+| [`GET /v1/webhook`](/pages/webhook/list) | Listar, com paginação. Não retorna a credencial nem o segredo. |
+| [`PUT /v1/webhook/{webhookId}`](/pages/webhook/update) | Alterar tipo, URL e status. |
+| [`DELETE /v1/webhook/{webhookId}`](/pages/webhook/delete) | Excluir. O webhook deixa de receber notificações. |
+| [`GET /v1/webhook/audit`](/pages/webhook/audit) | Consultar o histórico de envios, com o corpo enviado e a resposta da sua URL. |
+| [`POST /v1/webhook/audit/{auditWebhookId}/resend`](/pages/webhook/resend) | Reenviar um envio do histórico. |
 
-<CardGroup cols={3}>
-  <Card title="Cliente (1)" icon="user" color="#9e9e9e" style={{ borderColor: "#9e9e9e", borderWidth: "2px", backgroundColor: "rgba(158, 158, 158, 0.08)" }}>
-    **⚪ Sem envio no momento**
+O time Credicarro também pode cadastrar os webhooks para você. Peça em [atendimento@credicarro.com.br](mailto:atendimento@credicarro.com.br).
 
-    A configuração pode ser cadastrada, mas **nenhum evento de cliente é enviado atualmente**.
+## Tipos
+
+O `tipo` define quais notificações o webhook recebe. Hoje, só o tipo Proposta envia notificações.
+
+| `tipo` | Nome na API | Notificações |
+| --- | --- | --- |
+| 1 | `Customer` (cliente) | Pode ser cadastrado, mas não envia notificações no momento. |
+| 2 | `Simulation` (simulação) | Pode ser cadastrado, mas não envia notificações no momento. |
+| 3 | `Proposal` (proposta) | Uma notificação a cada mudança da proposta. O conteúdo está em **Webhook de proposta**, nesta aba. |
+
+Você pode ter mais de um webhook do mesmo tipo. Cada notificação vai para todos os webhooks ativos daquele tipo.
+
+## Autenticação
+
+Além da [assinatura HMAC](/pages/webhooks/security), que vai em toda notificação, você escolhe como a Credicarro se autentica na sua URL (`tipo_autenticacao`):
+
+| `tipo_autenticacao` | Nome na API | Header enviado em cada notificação |
+| --- | --- | --- |
+| 1 | `None` | Nenhum. Use só em testes. |
+| 2 | `Basic` | `Authorization: Basic {credencial}`, com `credencial` em Base64 de `usuario:senha`. |
+| 3 | `Jwt` | `Authorization: Bearer {credencial}`. |
+
+<Warning>
+  O tipo de autenticação e a credencial **não podem ser alterados**. Para trocá-los, exclua o webhook e cadastre outro.
+</Warning>
+
+## Status
+
+| `status` | Nome na API | Efeito |
+| --- | --- | --- |
+| 1 | `Active` | Recebe notificações. |
+| 2 | `Inactive` | Não recebe notificações. |
+
+Para pausar um webhook sem perder o cadastro, use [Editar webhook](/pages/webhook/update) reenviando o `tipo` e a `url` atuais com `status` = 2.
+
+## Objeto webhook
+
+Na listagem, `tipo`, `tipo_autenticacao` e `status` vêm com o nome. No cadastro e na edição, você envia o código numérico.
+
+```json GET /v1/webhook
+{
+  "itens": [
+    {
+      "id_webhook": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "tipo": "Proposal",
+      "url": "https://parceiro.com.br/webhooks/credicarro",
+      "tipo_autenticacao": "Basic",
+      "status": "Active"
+    }
+  ],
+  "pagina": { "numero": 1, "tamanho": 10, "total": 1, "tem_proximo": false, "tem_anterior": false }
+}
+```
+
+## Histórico e reenvio
+
+Todo envio, inclusive as retentativas automáticas, fica no histórico com o corpo enviado, a resposta da sua URL e o status HTTP.
+
+<CardGroup cols={2}>
+  <Card title="Histórico de envios" icon="clock-rotate-left" href="/pages/webhook/audit">
+    Investigue falhas filtrando por período, proposta ou status HTTP.
   </Card>
-
-  <Card title="Simulação (2)" icon="calculator" color="#9e9e9e" style={{ borderColor: "#9e9e9e", borderWidth: "2px", backgroundColor: "rgba(158, 158, 158, 0.08)" }}>
-    **⚪ Sem envio no momento**
-
-    A configuração pode ser cadastrada, mas **nenhum evento de simulação é enviado atualmente**.
-  </Card>
-
-  <Card title="Proposta (3)" icon="file-signature" color="#4caf50" style={{ borderColor: "#4caf50", borderWidth: "2px", backgroundColor: "rgba(76, 175, 80, 0.08)" }}>
-    **🟢 Disponível**
-
-    Envia uma notificação a cada atualização da proposta.
+  <Card title="Reenviar webhook" icon="rotate-right" href="/pages/webhook/resend">
+    Reenvie um envio que falhou depois de corrigir o seu sistema.
   </Card>
 </CardGroup>
 
-## <Icon icon="mobile" type="solid"/> Segmentação de webhooks
+## Próximo passo
 
-<Card title="Ambientes e webhooks" icon="book" horizontal>
-  Os webhooks são específicos para cada ambiente:
-  - Webhooks criados em **staging** recebem notificações apenas do staging
-  - Webhooks criados em **produção** recebem notificações apenas de dados reais
-
-  Saiba mais em [Ambiente de testes](/pages/development).
-</Card>
-
-## <Icon icon="key" type="solid"/> Configurar webhooks
-
-Cadastre, liste, edite e exclua webhooks pelos endpoints do grupo **Webhooks**, nesta aba. Veja o [cadastro de webhooks](/pages/webhook/reference).
-
-É permitido mais de um webhook por tipo; cada notificação é enviada para todos os webhooks ativos do tipo. Se preferir, o nosso atendimento também pode configurar os webhooks pelo e-mail <Icon icon="envelope" type="solid"/> atendimento@credicarro.com.br.
-
-## <Icon icon="shield-halved" type="solid"/> Tipos de autenticação
-
-Aceitamos três tipos de autenticação para os webhooks (`tipo_autenticacao`). O tipo e a credencial não podem ser alterados depois do cadastro; para trocá-los, exclua o webhook e cadastre outro.
-
-<Card title="1 - Sem autenticação (não recomendado)" icon="triangle-exclamation" horizontal color="#ef4444">
-  As notificações são enviadas para o seu endpoint sem nenhum cabeçalho de autenticação.
-</Card>
-
-<Card title="2 - Basic" icon="user-lock" color="#25c2a0" horizontal>
-  Informe em `credencial` o valor em Base64 de `usuario:senha`. Cada notificação é enviada com o header `Authorization: Basic {credencial}`.
-</Card>
-
-<Card title="3 - Bearer JWT" icon="id-card" color="#25c2a0" horizontal>
-  Informe em `credencial` o token. Cada notificação é enviada com o header `Authorization: Bearer {credencial}`.
-</Card>
-
-<Card title="Assinatura e retentativas" icon="signature" href="/pages/webhooks/security" horizontal>
-  Além da autenticação, toda notificação é assinada com HMAC-SHA256. Veja como validar a assinatura e como funcionam as retentativas.
-</Card>
-
-## <Icon icon="code" type="solid"/> Payload
-
-<Card title="Webhook de proposta" icon="code" href="/pages/v2/webhooks" horizontal>
-  Retrato completo da proposta: status, etapas, biometria e documentos do comprador e da loja.
+<Card title="Verificação e segurança" icon="shield-halved" href="/pages/webhooks/security" horizontal>
+  Como validar a assinatura, responder e tratar retentativas.
 </Card>

@@ -25,10 +25,8 @@ icon: 'book'
 | **Refinanciamento** | Crédito em que o cliente usa um veículo próprio como garantia. |
 | **Renavam** | Registro Nacional de Veículos Automotores. Número de 11 dígitos do documento do veículo. |
 | **TAC** | Tarifa de cadastro da operação de crédito. |
-| **UF** | Unidade Federativa — o estado de registro do veículo (ex.: `SP`). |
+| **UF** | Unidade Federativa: o estado de registro do veículo (ex.: `SP`). |
 | **Vistoria** | Verificação das condições e da identificação do veículo. |
-
----
 
 ## Participantes
 
@@ -36,11 +34,9 @@ icon: 'book'
 | --- | --- |
 | **Cliente / comprador** | A pessoa que pede o crédito. Na API, `comprador`. |
 | **Loja** | O estabelecimento que vende o veículo ou atende o cliente, identificado pelo CNPJ (`cnpjLoja`). |
-| **Integrador / parceiro** | Quem consome a API da Credicarro — o sistema da loja ou de um parceiro. |
+| **Integrador / parceiro** | Quem consome a API da Credicarro: o sistema da loja ou de um parceiro. |
 | **Vendedor** | Na intermediação, quem vende o veículo ao cliente: uma pessoa física ou um lojista. Na API, `vendedor`. |
 | **Lojista vendedor** | Vendedor que é uma empresa (pessoa jurídica). Envia também os dados da empresa. |
-
----
 
 ## API
 
@@ -52,7 +48,7 @@ icon: 'book'
 | **Idempotency-Key** | Header que permite repetir uma requisição sem duplicar a operação. |
 | **Notificação pela Credicarro** | Modo de notificação em que a Credicarro convida o vendedor da intermediação e ele aceita ou recusa pelo convite. A Credicarro configura o modo para a sua organização. |
 | **Notificação própria** | Modo de notificação em que o integrador avisa o vendedor da intermediação e registra a decisão dele pela API. A Credicarro configura o modo para a sua organização. |
-| **Proposta** | O pedido de crédito, criado a partir de uma simulação. |
+| **Proposta** | A solicitação de crédito, criada a partir de uma simulação. |
 | **Responsável pela ação** | Quem precisa agir na etapa ativa: cliente, integrador ou Credicarro. |
 | **Segredo de assinatura** | Chave usada para validar a assinatura HMAC dos webhooks. |
 | **Simulação** | Cálculo das condições de crédito. Retorna uma opção por prazo. |

@@ -14,7 +14,7 @@ icon: 'arrow-right-arrow-left'
   </Step>
 
   <Step title="Cadastrar o webhook de proposta" icon="bell">
-    Cadastre uma URL com `tipo` = 3 (Proposal) e guarde o `segredo_assinatura`. Basta fazer isso uma vez.
+    Cadastre uma URL com `tipo` = 3 (Proposta) e guarde o `segredo_assinatura`. Isso é feito uma vez só.
 
     <Card title="POST Cadastrar webhook" icon="plus" href="/pages/webhook/create">
       Webhooks
@@ -74,14 +74,16 @@ icon: 'arrow-right-arrow-left'
 
 ## Status da proposta
 
-| `status` | Significado |
-| --- | --- |
-| `Analysing` | Em análise automática. |
-| `Approved` | Aprovada. |
-| `Refused` | Recusada. |
-| `Canceled` | Cancelada. |
-| `ManualAnalysis` | Aguardando análise manual. |
-| `Completed` | Concluída. |
-| `InNegotiation` | Em negociação. |
-| `Expired` | Expirada. |
-| `Pending` | Pendente. |
+A consulta e o webhook de proposta trazem o status em `enum_status` (número) e `status` (nome).
+
+| `enum_status` | `status` | Significado |
+| --- | --- | --- |
+| 1 | `Analysing` | Em análise automática. |
+| 2 | `Approved` | Aprovada. |
+| 3 | `Refused` | Recusada. |
+| 4 | `Canceled` | Cancelada. |
+| 5 | `ManualAnalysis` | Aguardando análise manual. |
+| 6 | `Completed` | Concluída. |
+| 7 | `InNegotiation` | Em negociação. |
+| 8 | `Expired` | Expirada. |
+| 9 | `Pending` | Pendente. |

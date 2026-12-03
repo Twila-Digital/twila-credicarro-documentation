@@ -4,19 +4,13 @@ description: 'Como funciona o financiamento de um veículo vendido pela sua loja
 icon: 'car'
 ---
 
-## Em uma frase
-
 No financiamento, o cliente **compra um veículo na sua loja**, paga uma entrada (opcional) e a Credicarro financia o restante em parcelas mensais.
-
----
 
 ## Quando oferecer
 
 - O cliente quer comprar um veículo e não vai pagar à vista
 - O cliente tem parte do valor e quer financiar o restante
 - O veículo pode ser novo (zero quilômetro) ou usado
-
----
 
 ## O que você precisa para simular
 
@@ -31,14 +25,12 @@ No financiamento, o cliente **compra um veículo na sua loja**, paga uma entrada
 | CNPJ da loja | `11.222.333/0001-81` | A loja precisa estar vinculada ao integrador |
 
 <Tip title="Entrada mínima por prazo" horizontal>
-  Antes de simular, dá para consultar a **entrada mínima** para cada prazo. Assim você já orienta o cliente sobre quanto ele precisa dar de entrada para conseguir o prazo que quer.
+  Antes de simular, consulte a **entrada mínima** de cada prazo. Assim você orienta o cliente sobre quanto ele precisa dar de entrada para conseguir o prazo que quer.
 </Tip>
-
----
 
 ## Como o valor é calculado
 
-O valor financiado é o valor do veículo menos a entrada. Sobre ele entram os custos da operação — tarifa de cadastro, IOF, registro do contrato e juros.
+O valor financiado é o valor do veículo menos a entrada. Sobre ele entram os custos da operação: tarifa de cadastro, IOF, registro do contrato e juros.
 
 ```
 Valor do veículo ........ R$ 45.000,00
@@ -48,13 +40,11 @@ Valor do veículo ........ R$ 45.000,00
 (=) Valor total do crédito
 ```
 
-A simulação devolve **uma opção para cada prazo disponível** — só entram os prazos em que a entrada informada atinge a entrada mínima. Cada opção mostra o valor da parcela, as taxas de juros e o Custo Efetivo Total (CET).
+A simulação devolve **uma opção para cada prazo disponível**. Só entram os prazos em que a entrada informada atinge a entrada mínima. Cada opção mostra o valor da parcela, as taxas de juros e o Custo Efetivo Total (CET).
 
 <Card title="Entenda cada custo" icon="receipt" href="/pages/concepts/costs" horizontal>
-  Veja o que significam TAC, IOF, juros e CET — e como explicar ao cliente.
+  Veja o que significam TAC, IOF, juros e CET, e como explicar cada um ao cliente.
 </Card>
-
----
 
 ## Depois da simulação
 
@@ -69,8 +59,6 @@ A simulação devolve **uma opção para cada prazo disponível** — só entram
     Aprovada a proposta, a loja envia os documentos e os dados do veículo, e o cliente faz a biometria. Depois, a Credicarro paga o valor financiado à loja. Veja a [jornada da proposta](/pages/concepts/journey).
   </Step>
 </Steps>
-
----
 
 ## Regras importantes
 

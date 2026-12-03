@@ -19,7 +19,7 @@ A intermediação é um financiamento feito em uma loja com contrato de intermed
 </CardGroup>
 
 <Info>
-  Os passos de token, webhook e cadastro do cliente são iguais aos do [guia de financiamento](/pages/guides/financing-integration). Só o financiamento aceita intermediação: no refinanciamento, a API retorna `422` com `Store.Integration.Intermediation`. Os valores dos exemplos são ilustrativos.
+  Os passos de token, webhook e cadastro do cliente são iguais aos do [guia de financiamento](/pages/guides/financing-integration). Só o financiamento aceita intermediação: no refinanciamento, a API retorna `422` com `Store.Integration.Intermediation`.
 </Info>
 
 ## Visão geral
@@ -46,8 +46,6 @@ sequenceDiagram
 
 Nos exemplos, `$BASE` é `https://api.staging.credicarro.com.br/integration` e `$TOKEN` é o token de acesso.
 
----
-
 ## Modos de notificação
 
 A Credicarro configura o modo de notificação da sua organização. Ele define quem avisa o vendedor e quem registra a decisão dele.
@@ -60,8 +58,6 @@ A Credicarro configura o modo de notificação da sua organização. Ele define 
 <Note>
   Na notificação pela Credicarro, use uma das duas rotas, não as duas. Depois de uma, a outra é recusada com `422`. Se você não souber o modo da sua organização, fale com o time Credicarro.
 </Note>
-
----
 
 <Steps>
   <Step title="Simule e crie a proposta">
@@ -201,8 +197,6 @@ A Credicarro configura o modo de notificação da sua organização. Ele define 
     O comprador segue as etapas do financiamento: `ENVIO_DOCUMENTOS` e, por último, `ANALISE_BIOMETRIA`. Envie os documentos dele com `participante` = `COMPRADOR`. A Credicarro conclui o contrato e a proposta chega a `FINALIZADA`.
   </Step>
 </Steps>
-
----
 
 ## Erros comuns neste fluxo
 

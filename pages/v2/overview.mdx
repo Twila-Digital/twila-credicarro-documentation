@@ -6,7 +6,7 @@ description: 'Ordem de chamadas para levar uma proposta do início ao fim'
 
 A API leva a proposta até o fim pelo seu sistema. Depois de criada, você acompanha as etapas de cada participante e envia documentos, dados do veículo e conta de recebimento sem precisar de outro canal.
 
-## <Icon icon="layer-group" type="solid"/> O que a integração oferece
+## O que a integração oferece
 
 <CardGroup cols={2}>
   <Card title="Loja informada pelo CNPJ" icon="store">
@@ -23,9 +23,9 @@ A API leva a proposta até o fim pelo seu sistema. Depois de criada, você acomp
   </Card>
 </CardGroup>
 
-## <Icon icon="list-ol" type="solid"/> Passo a passo
+## Passo a passo
 
-Os endpoints devem ser chamados na seguinte ordem.
+Chame os endpoints nesta ordem.
 
 <Steps>
   <Step title="Gerar token de acesso" icon="key">
@@ -37,7 +37,7 @@ Os endpoints devem ser chamados na seguinte ordem.
   </Step>
 
   <Step title="Cadastrar o webhook de proposta" icon="bell">
-    Cadastre uma URL com `tipo` = 3 (Proposal) e guarde o `segredo_assinatura` retornado. Basta fazer isso uma vez.
+    Cadastre uma URL com `tipo` = 3 (Proposta) e guarde o `segredo_assinatura` retornado. Isso é feito uma vez só.
 
     <Card title="POST Cadastrar webhook" icon="plus" href="/pages/webhook/create">
       Webhooks
@@ -87,7 +87,7 @@ Os endpoints devem ser chamados na seguinte ordem.
   </Step>
 
   <Step title="Acompanhar as etapas" icon="list-check">
-    Consulte a proposta ou use o [webhook de proposta](/pages/v2/webhooks). Quando `responsavel_acao` for `INTEGRADOR`, a etapa ativa indica o que enviar. Quando for `CLIENTE`, o cliente precisa agir — por exemplo, fazer a biometria pelo link que a Credicarro envia na aprovação.
+    Consulte a proposta ou use o [webhook de proposta](/pages/v2/webhooks). Quando `responsavel_acao` for `INTEGRADOR`, a etapa ativa indica o que enviar. Quando for `CLIENTE`, o cliente precisa agir, por exemplo fazer a biometria pelo link que a Credicarro envia na aprovação.
 
     <Card title="GET Buscar proposta" icon="magnifying-glass" href="/pages/v2/proposal/get">
       Proposta
@@ -117,7 +117,7 @@ Os endpoints devem ser chamados na seguinte ordem.
   Os significados de cada etapa, situação e status estão em [Etapas e status](/pages/v2/steps).
 </Info>
 
-## <Icon icon="book" type="solid"/> Guias com exemplos
+## Guias com exemplos
 
 <CardGroup cols={3}>
   <Card title="Financiamento ponta a ponta" icon="car" href="/pages/guides/financing-integration">

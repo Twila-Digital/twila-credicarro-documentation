@@ -4,14 +4,16 @@ description: 'Convenções da API: base URL, autenticação, formato dos campos,
 icon: 'book-open'
 ---
 
-Estas são as convenções que valem para todos os endpoints. Os endpoints ficam nas abas **Autenticação**, **Proposta** e **Webhooks**: cada grupo começa com uma visão geral do recurso e segue com os endpoints, que você pode testar direto no playground.
+Estas regras valem para todos os endpoints da API.
 
-## Base URL
+## URLs base
 
-| Ambiente | Base URL |
-| --- | --- |
-| Staging | `https://api.staging.credicarro.com.br/integration` |
-| Produção | `https://api.credicarro.com.br/integration` |
+| Ambiente | URL base | Uso |
+| --- | --- | --- |
+| Staging | `https://api.staging.credicarro.com.br/integration` | Testes, sem operações reais. Veja [Ambiente de testes](/pages/development). |
+| Produção | `https://api.credicarro.com.br/integration` | Propostas reais. Veja [Ir para produção](/pages/production). |
+
+O ambiente é definido pela URL que você chama. Cada ambiente tem as suas credenciais e os seus webhooks.
 
 ## Autenticação
 
@@ -39,7 +41,7 @@ Envie `Authorization: Bearer {token_de_acesso}` em todas as requisições, excet
     Na consulta e no webhook da proposta, os códigos vêm em par: o número (`enum_status`) e o nome (`status`). Trate o número no seu sistema e use o nome em telas e logs. Veja [Etapas e status](/pages/v2/steps).
   </Accordion>
   <Accordion title="Campos desconhecidos" icon="ban">
-    Campos não documentados são ignorados — não geram erro, mas também não têm efeito. Envie só os campos documentados.
+    Campos não documentados são ignorados: não geram erro e não têm efeito. Envie só os campos documentados.
   </Accordion>
 </AccordionGroup>
 
@@ -62,9 +64,15 @@ As rotas de listagem aceitam `pagina_inicial` (mínimo 1) e `limite` (1 a 100) e
 
 ## Erros
 
-Os erros trazem `tipo`, `titulo`, `status` e `detalhe` (o `401` vem sem corpo). Use `tipo` no seu tratamento. Veja [Erros e idempotência](/pages/errors).
+Os erros trazem `tipo`, `titulo`, `status` e `detalhe`, e `campo` quando o erro é de um campo. O `401` vem sem corpo. Use `tipo` no seu tratamento. Veja [Erros e idempotência](/pages/errors).
+
+## Idempotência
+
+As rotas que criam cliente, simulação, proposta e documento aceitam o header `Idempotency-Key`. Repetir a mesma chave com o mesmo corpo devolve o resultado original, sem repetir a operação. No envio de documentos, o header é obrigatório. Veja [Reenvio seguro](/pages/errors#reenvio-seguro-com-idempotency-key).
 
 ## Recursos
+
+Cada recurso tem uma visão geral com as regras dos campos e a lista de endpoints.
 
 <CardGroup cols={2}>
   <Card title="Cliente" icon="user" href="/pages/customer/reference">
@@ -76,7 +84,7 @@ Os erros trazem `tipo`, `titulo`, `status` e `detalhe` (o `401` vem sem corpo). 
   <Card title="Proposta" icon="file-signature" href="/pages/v2/proposal/reference">
     Criação, acompanhamento e envio de dados da proposta.
   </Card>
-  <Card title="Webhooks" icon="bell" href="/pages/webhook/reference">
+  <Card title="Webhooks" icon="bell" href="/pages/webhooks">
     Cadastro das URLs que recebem notificações.
   </Card>
 </CardGroup>

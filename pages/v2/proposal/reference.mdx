@@ -1,10 +1,11 @@
 ---
-title: 'Visão geral'
+title: 'Proposta'
+sidebarTitle: 'Visão geral'
 description: 'O objeto proposta, como ler as etapas e qual endpoint chamar em cada uma'
 icon: 'book-open-cover'
 ---
 
-A **proposta** é o pedido de crédito, criado a partir de uma opção de simulação. Ela traz o status geral e, para cada participante (comprador, loja e, quando houver, vendedor), a etapa ativa e quem precisa agir.
+A **proposta** é a solicitação de crédito, criada a partir de uma opção de simulação. Ela traz o status geral e, para cada participante (comprador, loja e, quando houver, vendedor), a etapa ativa e quem precisa agir.
 
 ## Ciclo de vida
 
@@ -24,7 +25,7 @@ O diagrama mostra os caminhos mais comuns. A lista completa de status está em [
 
 ## Endpoints
 
-| Endpoint | Quando chamar |
+| Endpoint | Para que serve |
 | --- | --- |
 | [`POST /v2/proposal`](/pages/v2/proposal/create) | Criar a proposta com o `id_simulacao` escolhido. |
 | [`GET /v2/proposal/{propostaId}`](/pages/v2/proposal/get) | Consultar o retrato atual. |
@@ -119,15 +120,15 @@ Para **cada** participante (`comprador`, `vendedor` e `loja`), leia `status_ativ
 | `responsavel_acao` | `etapa` | O que fazer |
 | --- | --- | --- |
 | `INTEGRADOR` (2) | `ENVIO_DOCUMENTOS` (6) ou `CORRECAO_DOCUMENTOS` (7) | [Enviar documento](/pages/v2/proposal/document) |
-| `INTEGRADOR` (2) | `DADOS_VEICULO` (8) — da loja no financiamento, do comprador no refinanciamento, do vendedor na intermediação | [Incluir dados do veículo](/pages/v2/proposal/vehicle-detail) |
-| `INTEGRADOR` (2) | `CONTA_RECEBIMENTO` (5) — do comprador | [Incluir conta de recebimento](/pages/v2/proposal/deposit-account) |
-| `INTEGRADOR` (2) | `CONTA_RECEBIMENTO` (5) — do vendedor | [Incluir conta de recebimento do vendedor](/pages/v2/proposal/seller-deposit-account) |
-| `INTEGRADOR` (2) | `NOTIFICACAO_VENDEDOR` (3) — da loja | [Pedir a notificação do vendedor](/pages/v2/proposal/seller-notification) ou [Informar o vendedor](/pages/v2/proposal/seller) |
-| `INTEGRADOR` (2) | `DADOS_EMPRESA` (14) — do vendedor lojista | [Incluir dados da empresa do vendedor](/pages/v2/proposal/seller-company) |
-| `CLIENTE` (1) | `ACEITE_VENDEDOR` (13) — do vendedor | Na notificação própria, [Registrar a decisão do vendedor](/pages/v2/proposal/seller-decision). Na notificação pela Credicarro, aguardar o vendedor |
+| `INTEGRADOR` (2) | `DADOS_VEICULO` (8), da loja no financiamento, do comprador no refinanciamento ou do vendedor na intermediação | [Incluir dados do veículo](/pages/v2/proposal/vehicle-detail) |
+| `INTEGRADOR` (2) | `CONTA_RECEBIMENTO` (5) do comprador | [Incluir conta de recebimento](/pages/v2/proposal/deposit-account) |
+| `INTEGRADOR` (2) | `CONTA_RECEBIMENTO` (5) do vendedor | [Incluir conta de recebimento do vendedor](/pages/v2/proposal/seller-deposit-account) |
+| `INTEGRADOR` (2) | `NOTIFICACAO_VENDEDOR` (3) da loja | [Pedir a notificação do vendedor](/pages/v2/proposal/seller-notification) ou [Informar o vendedor](/pages/v2/proposal/seller) |
+| `INTEGRADOR` (2) | `DADOS_EMPRESA` (14) do vendedor lojista | [Incluir dados da empresa do vendedor](/pages/v2/proposal/seller-company) |
+| `CLIENTE` (1) | `ACEITE_VENDEDOR` (13) do vendedor | Na notificação própria, [Registrar a decisão do vendedor](/pages/v2/proposal/seller-decision). Na notificação pela Credicarro, aguardar o vendedor |
 | `CLIENTE` (1) | demais etapas | Orientar o cliente ou o vendedor (biometria, vistoria ou assinatura) |
 | `CREDICARRO` (3) | qualquer | Aguardar |
-| `NENHUM` (0) | qualquer | Nada — a proposta foi encerrada |
+| `NENHUM` (0) | qualquer | Nada. A proposta foi encerrada |
 
 <Tip title="Compare pelo número" horizontal>
   No seu sistema, prefira comparar `enum_etapa` e `enum_responsavel_acao` e usar os nomes em telas e logs.

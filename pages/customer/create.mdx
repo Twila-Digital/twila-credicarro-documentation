@@ -3,8 +3,9 @@ title: 'Criar cliente'
 openapi: "POST /v1/customer"
 ---
 
-Cria o cliente só com os dados pessoais. Para a proposta, complete depois com [endereço](/pages/customer/address) e [dados profissionais](/pages/customer/professional) — ou use o [endpoint unificado](/pages/customer/unified).
+Cria o cliente só com os dados pessoais. Para criar a proposta, complete o cadastro com [endereço](/pages/customer/address) e [dados profissionais](/pages/customer/professional), ou use o [endpoint unificado](/pages/customer/unified).
 
-<Note>
-  Este endpoint só cria. Se o CPF, o e-mail ou o celular já estiver cadastrado, retorna `409`.
-</Note>
+## Regras
+
+- Só cria. Se o CPF, o e-mail ou o celular já estiver cadastrado, retorna `409` (`Cpf.CpfAlreadyAdded`, `Email.EmailAlreadyAdded` ou `Phone.PhoneAlreadyAdded`).
+- O formato de cada campo está em [Regras dos campos](/pages/customer/reference#regras-dos-campos).

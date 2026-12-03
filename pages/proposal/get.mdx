@@ -2,3 +2,10 @@
 title: 'Buscar proposta'
 openapi: "GET /v1/proposal/{propostaId}"
 ---
+
+Consulta uma proposta do parceiro pelo `id_proposta`, com o status atual.
+
+## Regras
+
+- Uma proposta inexistente ou de outro parceiro retorna `404` com `Proposal.Access.NotFound`.
+- Os status possíveis estão em [Fluxo de integração](/pages/v1/overview#status-da-proposta).

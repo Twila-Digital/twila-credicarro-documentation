@@ -6,21 +6,19 @@ icon: 'rocket'
 
 Quando o fluxo estiver validado no [ambiente de testes](/pages/development), siga este checklist para começar a processar propostas reais.
 
----
-
 ## Requisitos para produção
 
 <Steps>
   <Step title="Valide o fluxo completo no staging">
-    Rode pelo menos uma proposta de ponta a ponta na modalidade que você vai oferecer (financiamento, refinanciamento ou as duas).
+    Leve pelo menos uma proposta do começo ao fim em cada modalidade que você vai oferecer: financiamento, refinanciamento ou as duas.
   </Step>
   <Step title="Peça as credenciais de produção">
-    Solicite o `clientId` e o `clientSecret` de produção em atendimento@credicarro.com.br, com a lista de lojas (CNPJ) que vão operar.
+    Peça o `clientId` e o `clientSecret` de produção em [atendimento@credicarro.com.br](mailto:atendimento@credicarro.com.br), com a lista de lojas (CNPJ) que vão operar.
   </Step>
   <Step title="Aguarde a liberação">
     O time Credicarro libera a integração e vincula as lojas ao seu cadastro de parceiro.
   </Step>
-  <Step title="Troque a base URL e as credenciais">
+  <Step title="Troque a URL base e as credenciais">
     Use `https://api.credicarro.com.br/integration` e as credenciais de produção.
   </Step>
   <Step title="Cadastre o webhook de produção">
@@ -28,12 +26,10 @@ Quando o fluxo estiver validado no [ambiente de testes](/pages/development), sig
   </Step>
 </Steps>
 
----
-
 ## Checklist técnico
 
 <Card title="Antes de virar a chave" icon="list-check">
-  - [ ] Base URL e credenciais vêm de configuração, não do código
+  - [ ] URL base e credenciais vêm de configuração, não do código
   - [ ] `clientSecret` guardado em um gerenciador de segredos
   - [ ] Token reaproveitado em cache até perto de `expira_em`
   - [ ] `Idempotency-Key` gerada por operação e reaproveitada nas retentativas
@@ -45,9 +41,7 @@ Quando o fluxo estiver validado no [ambiente de testes](/pages/development), sig
   - [ ] Logs sem CPF completo, token, `clientSecret` ou conteúdo de documentos
 </Card>
 
----
-
-## Depois do go-live
+## Depois de entrar em produção
 
 <CardGroup cols={2}>
   <Card title="Acompanhe as primeiras propostas" icon="magnifying-glass-chart">
@@ -58,6 +52,6 @@ Quando o fluxo estiver validado no [ambiente de testes](/pages/development), sig
   </Card>
 </CardGroup>
 
-<Card title="Precisa de ajuda?" icon="headset" horizontal>
+<Card title="Precisa de ajuda?" icon="headset" href="mailto:atendimento@credicarro.com.br" horizontal>
   Fale com o time Credicarro em atendimento@credicarro.com.br.
 </Card>

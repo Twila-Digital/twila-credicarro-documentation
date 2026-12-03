@@ -3,12 +3,14 @@ title: 'Criar ou atualizar cliente com dados completos'
 openapi: "POST /v1/customer/unified"
 ---
 
-Cria ou atualiza o cliente com dados pessoais, endereço e dados profissionais em uma chamada. Depois dela, o cliente já pode simular e criar a proposta.
-
-<Tip title="Recomendado" horizontal>
-  É o jeito mais simples de deixar o cadastro completo. Veja a [visão geral de cliente](/pages/customer/reference).
-</Tip>
+Cria ou atualiza o cliente com dados pessoais, endereço e dados profissionais em uma só chamada. Depois dela, o cliente já pode simular e criar a proposta.
 
 <Warning>
   Para **atualizar** um cliente já cadastrado, envie **sem** `Idempotency-Key`. Com a chave, a chamada só cria e retorna `409` se o CPF, o e-mail ou o celular já estiverem cadastrados.
 </Warning>
+
+## Regras
+
+- O formato de cada campo está em [Regras dos campos](/pages/customer/reference#regras-dos-campos).
+- E-mail e celular precisam ser únicos entre os clientes.
+- Os dados precisam bater com os documentos enviados depois. Divergências podem causar recusa de documentos.

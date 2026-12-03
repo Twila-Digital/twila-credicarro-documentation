@@ -3,12 +3,10 @@ title: 'Gerar token de acesso'
 openapi: "POST /v1/authentication/accesstoken"
 ---
 
-Troca o `clientId` e o `clientSecret` por um token de acesso, válido para todas as rotas da API.
+Troca o `clientId` e o `clientSecret` por um token de acesso, que vale para todas as rotas da API até expirar. É a única rota que não usa o header `Authorization`.
 
-<Tip title="Reaproveite o token" horizontal>
-  Guarde o token em cache e gere outro só perto de `expira_em`. Veja [Autenticação](/pages/authentication#reaproveite-o-token).
-</Tip>
+## Regras
 
-<Note>
-  Esta é a única rota sem o header `Authorization`. Credenciais inválidas retornam `401`.
-</Note>
+- Guarde o token em cache e gere outro só perto de `expira_em`. Veja [Reaproveite o token](/pages/authentication#reaproveite-o-token).
+- Credenciais inválidas ou integração inativa retornam `401` com `Integration.Authentication.InvalidCredentials`.
+- Cada ambiente tem as suas credenciais. Uma credencial de staging não funciona em produção.

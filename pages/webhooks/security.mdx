@@ -1,6 +1,6 @@
 ---
 title: 'Verificação e segurança'
-description: 'Como validar a autenticidade de um webhook e lidar com entregas'
+description: 'Como validar a assinatura de uma notificação, responder e tratar retentativas'
 icon: 'shield-halved'
 ---
 
@@ -10,23 +10,23 @@ Cada notificação é um `POST` com corpo JSON (`Content-Type: application/json`
 
 | Header | Conteúdo |
 | --- | --- |
-| `Authorization` | Conforme o [tipo de autenticação](/pages/webhooks#tipos-de-autenticacao) do webhook (ausente quando for 1 - Sem autenticação). |
+| `Authorization` | Conforme o [tipo de autenticação](/pages/webhooks#autenticacao) do webhook (ausente quando o tipo for 1, sem autenticação). |
 | `X-CrediCarro-Signature` | Assinatura HMAC do corpo, no formato `t={timestamp},v1={assinatura}`. |
 | `Idempotency-Key` | Identificador da notificação para aquele webhook, no formato `{id_mensagem}:{id_webhook}`. Retentativas da mesma notificação repetem a chave. |
 
 ## Assinatura HMAC-SHA256
 
-Toda notificação de webhook é assinada com **HMAC-SHA256**, enviada no cabeçalho `X-CrediCarro-Signature`, para confirmar que a requisição veio da Credicarro e não foi forjada por terceiros.
+Toda notificação é assinada com **HMAC-SHA256** no header `X-CrediCarro-Signature`. A assinatura confirma que a requisição veio da Credicarro e que o corpo não foi alterado.
 
 ```
 X-CrediCarro-Signature: t=1715792400,v1=5f2b3c8e1a9d7c6b4e2f1a0d9c8b7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c0d
 ```
 
-- `t` — timestamp Unix (segundos) do início desta tentativa de entrega. Cada retentativa é assinada de novo, com um novo `t`.
-- `v1` — HMAC-SHA256 em hexadecimal minúsculo, calculado sobre a string `{t}.{corpo_bruto_da_requisição}`, usando o `segredo_assinatura` do webhook como chave — o texto do segredo como está, em UTF-8 (não decodifique o hexadecimal).
+- `t`: timestamp Unix (segundos) do início desta tentativa de entrega. Cada retentativa é assinada de novo, com um novo `t`.
+- `v1`: HMAC-SHA256 em hexadecimal minúsculo, calculado sobre a string `{t}.{corpo_bruto_da_requisição}`. A chave é o `segredo_assinatura` do webhook, usado como texto em UTF-8 (não decodifique o hexadecimal).
 
 <Card title="Quando o segredo é gerado" icon="key" horizontal color="#25c2a0">
-  O `segredo_assinatura` é gerado ao [cadastrar](/pages/webhook/create) o webhook e retornado **apenas nessa resposta** — ele não é devolvido por nenhuma outra consulta. Guarde-o com segurança.
+  O `segredo_assinatura` é gerado ao [cadastrar](/pages/webhook/create) o webhook e retornado **só nessa resposta**. Nenhuma outra consulta devolve o segredo, então guarde-o com segurança.
 </Card>
 
 Para validar uma notificação:
@@ -89,7 +89,7 @@ Com estes valores, a sua implementação precisa chegar à mesma assinatura:
 ## Deduplicação
 
 <Card title="Trate o webhook como idempotente" icon="clone" horizontal>
-  - Use o header `Idempotency-Key` como chave de deduplicação — uma retentativa da mesma notificação repete a chave.
+  - Use o header `Idempotency-Key` como chave de deduplicação. Uma retentativa da mesma notificação repete a chave.
   - Um [reenvio manual](/pages/webhook/resend) chega com uma chave nova, `{id_mensagem}:{id_webhook}:{id_tentativa}`. Para tratá-lo como a mesma notificação, compare só o prefixo `{id_mensagem}:{id_webhook}`.
   - Notificações de eventos diferentes (por exemplo, mudança de status e mudança de etapas) chegam com chaves diferentes.
   - As notificações podem chegar fora de ordem. Para saber o estado mais recente, consulte a proposta.

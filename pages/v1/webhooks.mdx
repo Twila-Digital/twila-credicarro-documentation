@@ -1,62 +1,26 @@
 ---
 title: 'Webhook de proposta'
-description: 'Notificação enviada a cada atualização de status da proposta'
+description: 'Notificação enviada a cada mudança de status da proposta'
 icon: 'webhook'
 ---
 
-Cada webhook ativo do tipo Proposta (`tipo` = 3) recebe uma notificação a cada atualização de status de uma proposta. Para cadastro, autenticação, assinatura HMAC e retentativas, veja [Cadastrar webhook](/pages/webhook/create) e [Verificação e segurança](/pages/webhooks/security).
+Cada webhook ativo do tipo Proposta (`tipo` = 3) recebe uma notificação a cada mudança de status de uma proposta. Para cadastrar o webhook, veja [Cadastrar webhook](/pages/webhook/create). Assinatura HMAC, respostas e retentativas estão em [Verificação e segurança](/pages/webhooks/security).
 
-## <Icon icon="code" type="solid"/> Payload
-
-Quando uma proposta é atualizada, o payload enviado para o endpoint é um JSON com a seguinte estrutura:
+## Payload
 
 ```json
 {
-  "id_proposta": "00000000-0000-0000-0000-000000000000",
+  "id_proposta": "bea8d060-f93d-48eb-b6c4-45f64483cdd9",
   "enum_status": 1,
   "status": "Analysing"
 }
 ```
 
-### Status enviados pelo webhook
+| Campo | Descrição |
+| --- | --- |
+| `id_proposta` | Identificador da proposta. |
+| `enum_status` / `status` | Status atual da proposta. Os valores estão em [Status da proposta](/pages/v1/overview#status-da-proposta). |
 
-Os valores abaixo são os status que podem ser enviados no campo `enum_status` do webhook de proposta.
-
-<CardGroup>
-  <Card title="1 - Analysing" icon="magnifying-glass-chart" color="#ff9800" horizontal>
-    A proposta está sendo analisada automaticamente.
-  </Card>
-
-  <Card title="2 - Approved" icon="check" color="#4caf50" horizontal>
-    A proposta foi aprovada.
-  </Card>
-
-  <Card title="3 - Refused" icon="x" color="#f44336" horizontal>
-    A proposta foi recusada.
-  </Card>
-
-  <Card title="4 - Canceled" icon="ban" color="#9e9e9e" horizontal>
-    A proposta foi cancelada.
-  </Card>
-
-  <Card title="5 - ManualAnalysis" icon="user-check" color="#ff9800" horizontal>
-    A proposta está aguardando análise manual.
-  </Card>
-
-  <Card title="6 - Completed" icon="check-double" color="#2196f3" horizontal>
-    A proposta foi concluída com sucesso.
-  </Card>
-
-  <Card title="7 - InNegotiation" icon="handshake" color="#673ab7" horizontal>
-    A proposta está em negociação.
-  </Card>
-
-  <Card title="8 - Expired" icon="clock" color="#795548" horizontal>
-    A proposta expirou.
-  </Card>
-
-  <Card title="9 - Pending" icon="hourglass-half" color="#607d8b" horizontal>
-    A proposta está pendente.
-  </Card>
-</CardGroup>
-
+<Note>
+  As notificações podem chegar fora de ordem. Para saber o estado mais recente, consulte a [proposta](/pages/proposal/get).
+</Note>
