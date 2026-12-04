@@ -1,0 +1,141 @@
+---
+title: 'SDK Go'
+sidebarTitle: 'Go'
+description: 'Integre a API da Credicarro em Go: instalação, configuração, proposta, documentos e webhooks'
+icon: 'golang'
+---
+
+O SDK oficial em Go cuida do token de acesso, das retentativas com `Idempotency-Key`, da validação dos arquivos e da assinatura dos webhooks. O que vale para todos os SDKs está em [SDKs](/pages/sdks/sdks).
+
+<Card title="Código-fonte no GitHub" icon="github" href="https://github.com/Twila-Digital/twila-credicarro-go-sdk" horizontal>
+  Código, exemplos prontos em `samples/` e histórico de versões.
+</Card>
+
+## Compatibilidade
+
+| Runtime | Versões |
+| --- | --- |
+| Go | 1.18 ou superior |
+
+## Instalação
+
+```bash
+go get github.com/Twila-Digital/twila-credicarro-go-sdk
+```
+
+## Configuração
+
+```go
+import credicarro "github.com/Twila-Digital/twila-credicarro-go-sdk"
+
+client, err := credicarro.NewClient(credicarro.ClientOptions{
+    ClientID:     os.Getenv("CREDICARRO_CLIENT_ID"),
+    ClientSecret: os.Getenv("CREDICARRO_CLIENT_SECRET"),
+    Environment:  credicarro.EnvironmentStaging,
+})
+```
+
+O `*credicarro.Client` é seguro para uso concorrente. Crie uma instância só e reaproveite. Todo método recebe um `context.Context` como primeiro argumento, para cancelamento e timeout por chamada.
+
+<Warning>
+  Sem o ambiente informado, o SDK chama a **produção**. Nos testes, use staging com as credenciais de staging.
+</Warning>
+
+## Primeira proposta
+
+O exemplo cadastra o cliente, simula um financiamento, cria a proposta com a primeira opção e lista o que o seu sistema precisa enviar em seguida.
+
+```go
+ctx := context.Background()
+
+_, err = client.Customers.Upsert(ctx, credicarro.UpsertCustomerRequest{
+    Cpf:         "12345678909",
+    FirstName:   "Maria",
+    LastName:    "Souza",
+    Email:       "maria.souza@exemplo.com.br",
+    PhoneNumber: "+55 (11) 99876-5432",
+    DateOfBirth: "1990-05-20T00:00:00-03:00",
+    Address: credicarro.CustomerAddress{
+        Street: "Av. Paulista", Number: "1578", Neighborhood: "Bela Vista",
+        City: "São Paulo", State: "SP", PostalCode: "01311000",
+    },
+    ProfessionalData: credicarro.ProfessionalData{Occupation: credicarro.OccupationTypeEmployee, MonthlyIncome: 6500},
+})
+
+options, err := client.Simulations.CreateFinancing(ctx, credicarro.CreateFinancingSimulationRequest{
+    Cpf: "12345678909", LicensePlate: "ABC1D23", VehicleAmount: 45000, DownPayment: 5000,
+    State: "SP", IsZeroKm: false, StoreCnpj: "11222333000181",
+})
+
+proposalID, err := client.Proposals.Create(ctx, credicarro.CreateProposalRequest{
+    Cpf: "12345678909", SimulationID: options[0].SimulationID,
+})
+
+proposal, err := client.Proposals.Get(ctx, proposalID)
+for _, action := range proposal.PendingActions() {
+    fmt.Println(action.Participant, action.Kind, action.DocumentTypes)
+}
+```
+
+Cada item da lista de pendências traz o participante (comprador, loja ou vendedor), a ação (enviar documentos, corrigir documentos, dados do veículo ou conta de recebimento) e, para documentos, os tipos que faltam. Veja as etapas em [Etapas e status](/pages/v2/steps).
+
+## Envio de documentos
+
+```go
+file, err := credicarro.NewDocumentFileFromFile("/caminho/cnh-comprador.pdf", "")
+
+err = client.Proposals.UploadDocument(ctx, proposalID, credicarro.ProposalDocumentUpload{
+    Participant:  credicarro.ProposalParticipantBuyer,
+    DocumentType: credicarro.DocumentTypeCnh,
+    File:         file,
+}, credicarro.WithIdempotencyKey(chaveDoEnvio))
+```
+
+O arquivo é validado antes do envio: nome sem caminho com até 255 caracteres, extensão `.pdf`, `.jpg`, `.jpeg` ou `.png` e de 1 byte a 10 MiB. Guarde uma `Idempotency-Key` por envio e repita a mesma chave para reenviar o mesmo arquivo. Na correção de um documento recusado, use uma chave nova. Veja [Enviar documentos](/pages/guides/document-upload).
+
+## Webhooks
+
+```go
+r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+rawBody, _ := io.ReadAll(r.Body)
+
+event, err := credicarro.ParseWebhookEvent(rawBody, r.Header.Get("X-CrediCarro-Signature"), signingSecret, 0)
+if err != nil {
+    http.Error(w, "assinatura inválida", http.StatusUnauthorized)
+    return
+}
+```
+
+Valide sempre contra o **corpo bruto** da requisição, antes de desserializar. Responda `401` se a assinatura for inválida e `2xx` logo em seguida, processando o evento de forma assíncrona. O `segredo_assinatura` só vem na resposta do cadastro. Veja [Verificação e segurança](/pages/webhooks/security).
+
+## Tratamento de erros
+
+```go
+_, err := client.Proposals.Create(ctx, req)
+
+var rule *credicarro.BusinessRuleError
+switch {
+case errors.As(err, &rule) && rule.ErrorCode == "Proposal.SimulationAlreadyExpired":
+    // faça uma nova simulação
+case errors.As(err, &rule):
+    log.Printf("regra não atendida: %s", rule.ErrorCode)
+}
+```
+
+Os erros são valores: use `errors.As` para checar o tipo. `ValidationError`, `BusinessRuleError` e `RateLimitError` também respondem como `*APIError`. Trate os erros pelo código `tipo` da API, não pela mensagem. Os códigos estão em [Erros e idempotência](/pages/errors#codigos-de-erro).
+
+## Exemplos no repositório
+
+- `samples/sample-cli`: script com a faixa financiável de uma placa e as pendências de uma proposta
+- `samples/sample-http`: servidor `net/http` com consulta de faixa e endpoint de webhook
+
+## Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Fluxo de integração" icon="arrow-right-arrow-left" href="/pages/v2/overview">
+    A ordem das chamadas, do cliente ao pagamento.
+  </Card>
+  <Card title="Ir para produção" icon="rocket" href="/pages/production">
+    O checklist para processar propostas reais.
+  </Card>
+</CardGroup>

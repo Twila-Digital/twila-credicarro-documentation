@@ -1,84 +1,60 @@
 ---
-title: "Comece aqui"
-description: "Financiamento e refinanciamento de veículos pela API da Credicarro"
-mode: "custom"
+title: "Credicarro: financiamento e refinanciamento de veículos"
+sidebarTitle: "Sobre a Credicarro"
+description: "Crédito para veículos dentro do sistema da sua loja, da simulação ao pagamento"
+icon: "car"
 ---
 
-<div className="px-5 py-20 text-center" style={{ background: "linear-gradient(135deg, #1a1a1a 0%, #4a3600 60%, #c98d00 100%)" }}>
-  <h1 className="text-4xl font-semibold text-white mb-4">
-    Crédito para veículos dentro do seu sistema
-  </h1>
-  <p className="max-w-2xl mx-auto text-lg text-white/85">
-    Com a API da Credicarro, a sua loja simula, cria a proposta e acompanha cada etapa de um financiamento ou refinanciamento, do cadastro do cliente ao pagamento.
-  </p>
-</div>
+A Credicarro é uma plataforma de crédito para veículos. A sua loja oferece financiamento para quem vai comprar um carro e refinanciamento para quem quer usar o carro que já tem como garantia. Tudo acontece no sistema que a loja já usa, integrado pela API ou por um dos SDKs oficiais.
 
-<div className="max-w-5xl mx-auto px-5 pt-12 pb-6">
-  <h2 className="text-xl font-semibold mb-2">Escolha por onde começar</h2>
-  <p className="text-zinc-600 dark:text-zinc-400 mb-6">
-    A documentação tem duas trilhas: uma para quem vende e outra para quem integra.
-  </p>
+## Como uma proposta funciona
 
-  <CardGroup cols={2}>
-    <Card title="Para lojistas" icon="store" href="/pages/concepts/overview">
-      Entenda financiamento, refinanciamento, as etapas da proposta e os documentos que o cliente precisa ter. Sem código.
-    </Card>
-    <Card title="Para desenvolvedores" icon="code" href="/pages/for-developers">
-      Integre a API: credenciais, ambiente de testes, simulação, proposta, envio de documentos e webhooks.
-    </Card>
-  </CardGroup>
-</div>
+```mermaid
+flowchart LR
+    A[Simulação] --> B[Proposta]
+    B --> C[Análise de crédito]
+    C --> D[Formalização]
+    D --> E[Pagamento]
+```
 
-<div className="max-w-5xl mx-auto px-5 py-6">
-  <h2 className="text-xl font-semibold mb-2">Como uma proposta anda</h2>
-  <p className="text-zinc-600 dark:text-zinc-400 mb-6">
-    Toda proposta segue os mesmos quatro passos, seja qual for o sistema que a loja usa.
-  </p>
+1. **Simulação:** a loja informa o cliente, o veículo e o valor. A Credicarro devolve uma opção para cada prazo, com parcela, juros e [Custo Efetivo Total](/pages/concepts/costs).
+2. **Proposta:** o cliente escolhe o prazo e a proposta é criada.
+3. **Análise de crédito:** a Credicarro analisa a proposta. O resultado chega pelo [webhook](/pages/webhooks) ou pela consulta da proposta.
+4. **Formalização:** com a proposta aprovada, a loja envia [documentos](/pages/concepts/documents) e dados do veículo, e o cliente confirma a identidade por biometria facial.
+5. **Pagamento:** a Credicarro conclui o contrato e paga a loja (financiamento) ou deposita o crédito na conta do cliente (refinanciamento).
 
-  <Steps>
-    <Step title="Simulação">
-      A loja informa o cliente, o veículo e o valor. A Credicarro devolve uma opção para cada prazo, com parcela, juros e Custo Efetivo Total (CET).
-    </Step>
-    <Step title="Proposta">
-      O cliente escolhe o prazo e a proposta vai para a análise de crédito.
-    </Step>
-    <Step title="Formalização">
-      Com a proposta aprovada, a loja envia documentos e dados do veículo, e o cliente confirma a identidade por biometria facial.
-    </Step>
-    <Step title="Pagamento">
-      A Credicarro conclui o contrato e paga a loja (financiamento) ou deposita o crédito na conta do cliente (refinanciamento).
-    </Step>
-  </Steps>
-</div>
+O passo a passo de cada etapa, com quem precisa agir em cada uma, está na [jornada da proposta](/pages/concepts/journey).
 
-<div className="max-w-5xl mx-auto px-5 py-6">
-  <h2 className="text-xl font-semibold mb-6">Referência da API</h2>
+## Formas de crédito
 
-  <CardGroup cols={3}>
-    <Card title="Autenticação" icon="key" href="/pages/authentication">
-      Troque `clientId` e `clientSecret` pelo token de acesso.
-    </Card>
-    <Card title="Proposta" icon="file-signature" href="/pages/v2/overview">
-      Cliente, simulação, proposta e a ordem das chamadas.
-    </Card>
-    <Card title="Webhooks" icon="bell" href="/pages/webhooks">
-      Notificações a cada mudança da proposta.
-    </Card>
-  </CardGroup>
-</div>
+<CardGroup cols={3}>
+  <Card title="Financiamento" icon="car" href="/pages/concepts/financing">
+    O cliente compra um veículo na loja, dá uma entrada (ou não) e paga o restante em parcelas.
+  </Card>
+  <Card title="Refinanciamento" icon="money-bill-transfer" href="/pages/concepts/refinancing">
+    O cliente usa um veículo que já é dele como garantia e recebe o crédito na conta.
+  </Card>
+  <Card title="Intermediação" icon="handshake" href="/pages/concepts/journey#intermediacao">
+    Financiamento em que quem vende o veículo é um terceiro, que aceita a proposta.
+  </Card>
+</CardGroup>
 
-<div className="max-w-5xl mx-auto px-5 pt-6 pb-16">
-  <h2 className="text-xl font-semibold mb-6">Ajuda</h2>
+## Por onde começar
 
-  <CardGroup cols={3}>
-    <Card title="Perguntas frequentes" icon="circle-question" href="/pages/faq">
-      Dúvidas comuns de lojistas e desenvolvedores.
-    </Card>
-    <Card title="Fale com o time Credicarro" icon="envelope" href="mailto:atendimento@credicarro.com.br">
-      atendimento@credicarro.com.br, para credenciais, cadastro de lojas e dúvidas sobre o produto.
-    </Card>
-    <Card title="Documentação para agentes de IA" icon="robot" href="/llms.txt">
-      O índice completo está em `/llms.txt`. Troque a extensão de qualquer página para `.md` para ler a versão em Markdown.
-    </Card>
-  </CardGroup>
-</div>
+<CardGroup cols={2}>
+  <Card title="Sem código" icon="store" href="/pages/guides/first-proposal">
+    Para quem vende: o que ter em mãos e o que fazer em cada etapa da primeira proposta.
+  </Card>
+  <Card title="Com código" icon="code" href="/pages/for-developers">
+    Para quem integra: credenciais, ambiente de testes, fluxo de chamadas e produção.
+  </Card>
+</CardGroup>
+
+Para integrar, use a referência de [Autenticação](/pages/authentication), [Proposta](/pages/v2/overview) e [Webhooks](/pages/webhooks), ou um dos [SDKs oficiais](/pages/sdks/sdks) em Node.js, Python, PHP, Java, Go e .NET. O contrato completo está no arquivo [OpenAPI](/openapi.yaml), e o índice para agentes de IA em [`/llms.txt`](/llms.txt).
+
+## Quem usa a Credicarro
+
+- **Lojas de veículos** que querem oferecer crédito sem mandar o cliente ao banco.
+- **Parceiros de tecnologia**, como sistemas de gestão de lojas, que levam a Credicarro a várias lojas com uma só integração.
+
+Toda integração começa no [ambiente de testes](/pages/development), sem propostas reais. As credenciais e o cadastro das lojas são feitos pelo time Credicarro em [atendimento@credicarro.com.br](mailto:atendimento@credicarro.com.br).

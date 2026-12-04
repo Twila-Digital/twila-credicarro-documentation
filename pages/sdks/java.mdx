@@ -1,0 +1,157 @@
+---
+title: 'SDK Java'
+sidebarTitle: 'Java'
+description: 'Integre a API da Credicarro em Java: instalação, configuração, proposta, documentos e webhooks'
+icon: 'java'
+---
+
+O SDK oficial em Java cuida do token de acesso, das retentativas com `Idempotency-Key`, da validação dos arquivos e da assinatura dos webhooks. O que vale para todos os SDKs está em [SDKs](/pages/sdks/sdks).
+
+<Card title="Código-fonte no GitHub" icon="github" href="https://github.com/Twila-Digital/twila-credicarro-java-sdk" horizontal>
+  Código, exemplos prontos em `samples/` e histórico de versões.
+</Card>
+
+## Compatibilidade
+
+| Runtime | Versões |
+| --- | --- |
+| JDK | 8 ou superior |
+
+## Instalação
+
+<CodeGroup>
+```xml Maven
+<dependency>
+    <groupId>br.com.twila</groupId>
+    <artifactId>credicarro</artifactId>
+    <version>1.0.0</version>
+</dependency>
+```
+
+```kotlin Gradle
+implementation("br.com.twila:credicarro:1.0.0")
+```
+</CodeGroup>
+
+## Configuração
+
+```java
+import twila.credicarro.CredicarroClient;
+import twila.credicarro.config.CredicarroEnvironment;
+
+CredicarroClient client = CredicarroClient.builder()
+        .clientId(System.getenv("CREDICARRO_CLIENT_ID"))
+        .clientSecret(System.getenv("CREDICARRO_CLIENT_SECRET"))
+        .environment(CredicarroEnvironment.STAGING)
+        .build();
+```
+
+O `CredicarroClient` é seguro para uso entre threads e guarda o pool de conexões, o token e o estado do circuit breaker. Crie uma instância só (por exemplo, um `@Bean` no Spring) e feche com `close()` no encerramento da aplicação.
+
+<Warning>
+  Sem o ambiente informado, o SDK chama a **produção**. Nos testes, use staging com as credenciais de staging.
+</Warning>
+
+## Primeira proposta
+
+O exemplo cadastra o cliente, simula um financiamento, cria a proposta com a primeira opção e lista o que o seu sistema precisa enviar em seguida.
+
+```java
+UUID clienteId = client.customers().upsert(UpsertCustomerRequest.builder()
+        .cpf("12345678909")
+        .firstName("Maria")
+        .lastName("Souza")
+        .email("maria.souza@exemplo.com.br")
+        .phoneNumber("+55 (11) 99876-5432")
+        .dateOfBirth(OffsetDateTime.of(1990, 5, 20, 0, 0, 0, 0, ZoneOffset.of("-03:00")))
+        .address(CustomerAddress.builder()
+                .street("Av. Paulista")
+                .number("1578")
+                .neighborhood("Bela Vista")
+                .city("São Paulo")
+                .state("SP")
+                .postalCode("01311000")
+                .build())
+        .professionalData(ProfessionalData.builder()
+                .occupation(OccupationType.EMPLOYEE)
+                .monthlyIncome(new BigDecimal("6500.00"))
+                .build())
+        .build());
+
+List<SimulationOption> opcoes = client.simulations().createFinancing(CreateFinancingSimulationRequest.builder()
+        .cpf("12345678909")
+        .licensePlate("ABC1D23")
+        .vehicleAmount(new BigDecimal("45000"))
+        .downPayment(new BigDecimal("5000"))
+        .state("SP")
+        .isZeroKm(false)
+        .storeCnpj("11.222.333/0001-81")
+        .build());
+
+UUID propostaId = client.proposals().create(CreateProposalRequest.builder()
+        .cpf("12345678909")
+        .simulationId(opcoes.get(0).getSimulationId())
+        .build());
+
+ProposalDetails proposta = client.proposals().get(propostaId);
+for (PendingAction acao : proposta.getPendingActions())
+    System.out.println(acao.getParticipant() + ": " + acao.getKind() + " " + acao.getDocumentTypes());
+```
+
+Cada item da lista de pendências traz o participante (comprador, loja ou vendedor), a ação (enviar documentos, corrigir documentos, dados do veículo ou conta de recebimento) e, para documentos, os tipos que faltam. Veja as etapas em [Etapas e status](/pages/v2/steps).
+
+## Envio de documentos
+
+```java
+client.proposals().uploadDocument(propostaId, ProposalDocumentUpload.builder()
+        .participant(ProposalParticipant.BUYER)
+        .documentType(DocumentType.CNH)
+        .file(DocumentFile.fromFile(Paths.get("cnh-comprador.pdf")))
+        .build(), chaveDoEnvio);
+```
+
+O arquivo é validado antes do envio: nome sem caminho com até 255 caracteres, extensão `.pdf`, `.jpg`, `.jpeg` ou `.png` e de 1 byte a 10 MiB. Guarde uma `Idempotency-Key` por envio e repita a mesma chave para reenviar o mesmo arquivo. Na correção de um documento recusado, use uma chave nova. Veja [Enviar documentos](/pages/guides/document-upload).
+
+## Webhooks
+
+```java
+import twila.credicarro.webhooks.CredicarroWebhookEvent;
+import twila.credicarro.webhooks.model.ProposalWebhookEvent;
+
+ProposalWebhookEvent evento = CredicarroWebhookEvent.parse(rawBody, signatureHeader, segredo);
+
+System.out.println(evento.getProposalId() + " " + evento.getStatus());
+```
+
+Valide sempre contra o **corpo bruto** da requisição, antes de desserializar. Responda `401` se a assinatura for inválida e `2xx` logo em seguida, processando o evento de forma assíncrona. O `segredo_assinatura` só vem na resposta do cadastro. Veja [Verificação e segurança](/pages/webhooks/security).
+
+## Tratamento de erros
+
+```java
+try {
+    client.proposals().create(request);
+} catch (CredicarroBusinessRuleException ex) {
+    if ("Proposal.SimulationAlreadyExpired".equals(ex.getErrorCode()))
+        refazerSimulacao();
+} catch (CredicarroApiException ex) {
+    System.out.printf("%d %s%n", ex.getStatusCode(), ex.getErrorCode());
+}
+```
+
+As classes de erro seguem a mesma hierarquia em todos os SDKs: configuração, autenticação, validação (`400`), regra de negócio (`422`), limite de requisições (`429`), demais erros da API, timeout e assinatura de webhook. Trate os erros pelo código `tipo` da API, não pela mensagem. Os códigos estão em [Erros e idempotência](/pages/errors#codigos-de-erro).
+
+## Exemplos no repositório
+
+- `samples/credicarro-sample-plain`: Java puro, com `main()`
+- `samples/credicarro-sample-spring-boot`: Spring Boot, com o cliente como `@Bean`
+
+## Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Fluxo de integração" icon="arrow-right-arrow-left" href="/pages/v2/overview">
+    A ordem das chamadas, do cliente ao pagamento.
+  </Card>
+  <Card title="Ir para produção" icon="rocket" href="/pages/production">
+    O checklist para processar propostas reais.
+  </Card>
+</CardGroup>

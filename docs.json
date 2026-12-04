@@ -46,7 +46,7 @@
             "tab": "Comece aqui",
             "groups": [
               {
-                "group": "Comece aqui",
+                "group": "Começando",
                 "pages": [
                   "pages/introduction"
                 ]
@@ -212,6 +212,28 @@
                 ]
               }
             ]
+          },
+          {
+            "tab": "SDKs",
+            "groups": [
+              {
+                "group": "Visão geral",
+                "pages": [
+                  "pages/sdks/sdks"
+                ]
+              },
+              {
+                "group": "Oficiais",
+                "pages": [
+                  "pages/sdks/node",
+                  "pages/sdks/python",
+                  "pages/sdks/php",
+                  "pages/sdks/java",
+                  "pages/sdks/go",
+                  "pages/sdks/dotnet"
+                ]
+              }
+            ]
           }
         ]
       },
@@ -222,7 +244,7 @@
             "tab": "Comece aqui",
             "groups": [
               {
-                "group": "Comece aqui",
+                "group": "Começando",
                 "pages": [
                   "pages/introduction"
                 ]
@@ -373,6 +395,28 @@
                 ]
               }
             ]
+          },
+          {
+            "tab": "SDKs",
+            "groups": [
+              {
+                "group": "Visão geral",
+                "pages": [
+                  "pages/sdks/sdks"
+                ]
+              },
+              {
+                "group": "Oficiais",
+                "pages": [
+                  "pages/sdks/node",
+                  "pages/sdks/python",
+                  "pages/sdks/php",
+                  "pages/sdks/java",
+                  "pages/sdks/go",
+                  "pages/sdks/dotnet"
+                ]
+              }
+            ]
           }
         ]
       }
@@ -384,6 +428,10 @@
   },
   "navbar": {
     "links": [
+      {
+        "label": "SDKs",
+        "href": "/pages/sdks/sdks"
+      },
       {
         "label": "llms.txt",
         "href": "/llms.txt"
