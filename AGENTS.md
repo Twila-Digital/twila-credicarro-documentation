@@ -62,8 +62,9 @@ Visões gerais de recurso (`reference.mdx`) usam o nome do recurso no `title` e 
 ## Navegação
 
 - Estrutura inspirada na documentação da [AbacatePay](https://github.com/AbacatePay/documentation): seletor de versão em `navigation.versions`
-- **v2**: Comece aqui, Para lojistas, Para desenvolvedores, Autenticação, Proposta, Webhooks
-- **v1**: Comece aqui, Para lojistas e Para desenvolvedores (iguais à v2, sem os guias v2), Autenticação, Proposta (com o fluxo v1), Webhooks
+- **v2**: Comece aqui, Para lojistas, Para desenvolvedores, Autenticação, Proposta, Webhooks, SDKs
+- **v1**: Comece aqui, Para lojistas e Para desenvolvedores (iguais à v2, sem os guias v2), Autenticação, Proposta (com o fluxo v1), Webhooks, SDKs
+- **Comece aqui** abre em `pages/introduction`, no formato da página "Sobre" da AbacatePay: parágrafo de abertura, "Como uma proposta funciona" (diagrama e lista), "Formas de crédito", "Por onde começar" (sem código e com código) e "Quem usa a Credicarro"
 - **Para lojistas** (`pages/concepts/`, `pages/guides/first-proposal`, `pages/faq`, `pages/glossary`) é escrito para quem não programa: sem nomes de campos, códigos ou JSON — links para a parte técnica quando necessário
 - **Para desenvolvedores** reúne integração, fluxo v2 e guias ponta a ponta (`pages/guides/*-integration`, `pages/guides/document-upload`)
 - Endpoints ficam na barra lateral das abas de domínio (Autenticação, Proposta, Webhooks), como na documentação do Parcele+: cada grupo começa com uma visão geral (`reference.mdx`) e segue com as páginas de endpoint (`openapi:` no front-matter)
@@ -71,6 +72,14 @@ Visões gerais de recurso (`reference.mdx`) usam o nome do recurso no `title` e 
 - **Para desenvolvedores** segue a ordem da jornada: visão geral, convenções, ambiente de testes, erros e produção
 - Páginas compartilhadas entre versões (autenticação, cliente, webhooks) aparecem nas duas navegações
 - Não renomeie caminhos de páginas já publicados; se for inevitável, adicione um `redirect` em `docs.json`
+
+## SDKs
+
+- Os SDKs oficiais ficam em `github.com/Twila-Digital/twila-credicarro-{node,python,php,java,go,dotnet}-sdk`; a aba SDKs tem a visão geral (`pages/sdks/sdks`) e uma página por linguagem
+- O que vale para todos os SDKs (o que o SDK faz, ambiente padrão, recursos cobertos, comportamentos padrão) fica só em `pages/sdks/sdks`
+- Páginas de linguagem seguem a mesma ordem: Compatibilidade, Instalação, Configuração, Primeira proposta, Envio de documentos, Webhooks, Tratamento de erros, Exemplos no repositório, Próximos passos
+- Exemplos de código em linguagem específica só nas páginas de SDK; o resto da documentação usa cURL e JSON
+- Ao mudar um SDK, confira nome do pacote, métodos e versões mínimas no README do repositório
 
 ## Limites de conteúdo
 

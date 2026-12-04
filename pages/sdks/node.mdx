@@ -1,0 +1,149 @@
+---
+title: 'SDK Node.js'
+sidebarTitle: 'Node.js'
+description: 'Integre a API da Credicarro em Node.js: instalação, configuração, proposta, documentos e webhooks'
+icon: 'node-js'
+---
+
+O SDK oficial em Node.js cuida do token de acesso, das retentativas com `Idempotency-Key`, da validação dos arquivos e da assinatura dos webhooks. O que vale para todos os SDKs está em [SDKs](/pages/sdks/sdks).
+
+<Card title="Código-fonte no GitHub" icon="github" href="https://github.com/Twila-Digital/twila-credicarro-node-sdk" horizontal>
+  Código, exemplos prontos em `samples/` e histórico de versões.
+</Card>
+
+## Compatibilidade
+
+| Runtime | Versões |
+| --- | --- |
+| Node.js | 14 ou superior |
+
+## Instalação
+
+```bash
+npm install @twila/credicarro
+```
+
+## Configuração
+
+```typescript
+import { CredicarroClient, CredicarroEnvironment } from '@twila/credicarro';
+
+const client = new CredicarroClient({
+  clientId: process.env.CREDICARRO_CLIENT_ID,
+  clientSecret: process.env.CREDICARRO_CLIENT_SECRET,
+  environment: CredicarroEnvironment.Staging,
+});
+```
+
+O pacote publica CommonJS (`require`) e ES Modules (`import`), com tipos TypeScript inclusos. Crie o `CredicarroClient` uma vez e reaproveite em toda a aplicação.
+
+<Warning>
+  Sem o ambiente informado, o SDK chama a **produção**. Nos testes, use staging com as credenciais de staging.
+</Warning>
+
+## Primeira proposta
+
+O exemplo cadastra o cliente, simula um financiamento, cria a proposta com a primeira opção e lista o que o seu sistema precisa enviar em seguida.
+
+```typescript
+import { OccupationType, getPendingActions } from '@twila/credicarro';
+
+await client.customers.upsert({
+  cpf: '12345678909',
+  firstName: 'Maria',
+  lastName: 'Souza',
+  email: 'maria.souza@exemplo.com.br',
+  phoneNumber: '+55 (11) 99876-5432',
+  dateOfBirth: '1990-05-20T00:00:00-03:00',
+  address: {
+    street: 'Av. Paulista',
+    number: '1578',
+    neighborhood: 'Bela Vista',
+    city: 'São Paulo',
+    state: 'SP',
+    postalCode: '01311000',
+  },
+  professionalData: { occupation: OccupationType.Employee, monthlyIncome: 6500 },
+});
+
+const opcoes = await client.simulations.createFinancing({
+  cpf: '12345678909',
+  licensePlate: 'ABC1D23',
+  vehicleAmount: 45000,
+  downPayment: 5000,
+  state: 'SP',
+  isZeroKm: false,
+  storeCnpj: '11.222.333/0001-81',
+});
+
+const propostaId = await client.proposals.create({ cpf: '12345678909', simulationId: opcoes[0].simulationId });
+
+const proposta = await client.proposals.get(propostaId);
+for (const acao of getPendingActions(proposta)) console.log(acao.participant, acao.kind, acao.documentTypes);
+```
+
+Cada item da lista de pendências traz o participante (comprador, loja ou vendedor), a ação (enviar documentos, corrigir documentos, dados do veículo ou conta de recebimento) e, para documentos, os tipos que faltam. Veja as etapas em [Etapas e status](/pages/v2/steps).
+
+## Envio de documentos
+
+```typescript
+import { DocumentFile, DocumentType, ProposalParticipant } from '@twila/credicarro';
+
+const arquivo = await DocumentFile.fromFile('./cnh-comprador.pdf');
+
+await client.proposals.uploadDocument(
+  propostaId,
+  { participant: ProposalParticipant.Buyer, documentType: DocumentType.Cnh, file: arquivo },
+  'chave-persistida-deste-envio',
+);
+```
+
+O arquivo é validado antes do envio: nome sem caminho com até 255 caracteres, extensão `.pdf`, `.jpg`, `.jpeg` ou `.png` e de 1 byte a 10 MiB. Guarde uma `Idempotency-Key` por envio e repita a mesma chave para reenviar o mesmo arquivo. Na correção de um documento recusado, use uma chave nova. Veja [Enviar documentos](/pages/guides/document-upload).
+
+## Webhooks
+
+```typescript
+import { parseWebhookEvent } from '@twila/credicarro';
+
+const assinatura = req.header('X-CrediCarro-Signature') ?? '';
+const evento = parseWebhookEvent(rawBody, assinatura, signingSecret);
+
+console.log(evento.proposalId, evento.status);
+```
+
+Valide sempre contra o **corpo bruto** da requisição, antes de desserializar. Responda `401` se a assinatura for inválida e `2xx` logo em seguida, processando o evento de forma assíncrona. O `segredo_assinatura` só vem na resposta do cadastro. Veja [Verificação e segurança](/pages/webhooks/security).
+
+## Tratamento de erros
+
+```typescript
+import { CredicarroApiError, CredicarroBusinessRuleError } from '@twila/credicarro';
+
+try {
+  await client.proposals.create({ cpf, simulationId });
+} catch (error) {
+  if (error instanceof CredicarroBusinessRuleError && error.errorCode === 'Proposal.SimulationAlreadyExpired') {
+    // faça uma nova simulação
+  } else if (error instanceof CredicarroApiError) {
+    console.log(error.statusCode, error.errorCode, error.field);
+  }
+}
+```
+
+As classes de erro seguem a mesma hierarquia em todos os SDKs: configuração, autenticação, validação (`400`), regra de negócio (`422`), limite de requisições (`429`), demais erros da API, timeout e assinatura de webhook. Trate os erros pelo código `tipo` da API, não pela mensagem. Os códigos estão em [Erros e idempotência](/pages/errors#codigos-de-erro).
+
+## Exemplos no repositório
+
+- `samples/sample-cjs`: CommonJS, consulta da faixa financiável
+- `samples/sample-esm`: ES Modules, listagem de propostas e pendências
+- `samples/sample-webhook-express`: endpoint de webhook com Express, validando a assinatura
+
+## Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Fluxo de integração" icon="arrow-right-arrow-left" href="/pages/v2/overview">
+    A ordem das chamadas, do cliente ao pagamento.
+  </Card>
+  <Card title="Ir para produção" icon="rocket" href="/pages/production">
+    O checklist para processar propostas reais.
+  </Card>
+</CardGroup>

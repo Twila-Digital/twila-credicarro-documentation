@@ -1,0 +1,159 @@
+---
+title: 'SDK PHP'
+sidebarTitle: 'PHP'
+description: 'Integre a API da Credicarro em PHP: instalação, configuração, proposta, documentos e webhooks'
+icon: 'php'
+---
+
+O SDK oficial em PHP cuida do token de acesso, das retentativas com `Idempotency-Key`, da validação dos arquivos e da assinatura dos webhooks. O que vale para todos os SDKs está em [SDKs](/pages/sdks/sdks).
+
+<Card title="Código-fonte no GitHub" icon="github" href="https://github.com/Twila-Digital/twila-credicarro-php-sdk" horizontal>
+  Código, exemplos prontos em `samples/` e histórico de versões.
+</Card>
+
+## Compatibilidade
+
+| Runtime | Versões |
+| --- | --- |
+| PHP | 7.4 ou superior |
+
+## Instalação
+
+```bash
+composer require twila/credicarro
+```
+
+## Configuração
+
+```php
+use Twila\Credicarro\CredicarroClient;
+use Twila\Credicarro\Config\ClientOptions;
+use Twila\Credicarro\Config\Environment;
+
+$client = new CredicarroClient(new ClientOptions(
+    getenv('CREDICARRO_CLIENT_ID'),
+    getenv('CREDICARRO_CLIENT_SECRET'),
+    Environment::STAGING
+));
+```
+
+No PHP-FPM, cada requisição é um processo novo. Para não gerar um token por requisição, passe um cache [PSR-16](https://www.php-fig.org/psr/psr-16/) (APCu, Redis ou Memcached) como último argumento de `ClientOptions`. Use um cache exclusivo da aplicação: o token vale como credencial até expirar.
+
+<Warning>
+  Sem o ambiente informado, o SDK chama a **produção**. Nos testes, use staging com as credenciais de staging.
+</Warning>
+
+## Primeira proposta
+
+O exemplo cadastra o cliente, simula um financiamento, cria a proposta com a primeira opção e lista o que o seu sistema precisa enviar em seguida.
+
+```php
+use Twila\Credicarro\Customers\CustomerAddress;
+use Twila\Credicarro\Customers\OccupationType;
+use Twila\Credicarro\Customers\ProfessionalData;
+use Twila\Credicarro\Customers\UpsertCustomerRequest;
+use Twila\Credicarro\Proposals\CreateProposalRequest;
+use Twila\Credicarro\Simulations\CreateFinancingSimulationRequest;
+
+$client->customers->upsert(new UpsertCustomerRequest(
+    '12345678909',
+    'Maria',
+    'Souza',
+    'maria.souza@exemplo.com.br',
+    '+55 (11) 99876-5432',
+    '1990-05-20T00:00:00-03:00',
+    new CustomerAddress('Av. Paulista', 'Bela Vista', 'São Paulo', 'SP', '01311000', '1578'),
+    new ProfessionalData(OccupationType::EMPLOYEE, 6500.0)
+));
+
+$opcoes = $client->simulations->createFinancing(new CreateFinancingSimulationRequest(
+    '12345678909',   // cpf
+    'ABC1D23',       // placa
+    45000.0,         // valor do veículo
+    5000.0,          // entrada
+    'SP',            // UF de registro
+    false,           // zero quilômetro
+    '11222333000181' // CNPJ da loja
+));
+
+$propostaId = $client->proposals->create(new CreateProposalRequest('12345678909', $opcoes[0]->simulationId));
+
+$proposta = $client->proposals->get($propostaId);
+foreach ($proposta->getPendingActions() as $acao) {
+    echo "{$acao->participant}: {$acao->kind}" . PHP_EOL;
+}
+```
+
+Cada item da lista de pendências traz o participante (comprador, loja ou vendedor), a ação (enviar documentos, corrigir documentos, dados do veículo ou conta de recebimento) e, para documentos, os tipos que faltam. Veja as etapas em [Etapas e status](/pages/v2/steps).
+
+## Envio de documentos
+
+```php
+use Twila\Credicarro\Proposals\DocumentFile;
+use Twila\Credicarro\Proposals\DocumentType;
+use Twila\Credicarro\Proposals\ProposalDocumentUpload;
+use Twila\Credicarro\Proposals\ProposalParticipant;
+
+$client->proposals->uploadDocument(
+    $propostaId,
+    new ProposalDocumentUpload(ProposalParticipant::BUYER, DocumentType::CNH, DocumentFile::fromFile('/caminho/cnh-comprador.pdf')),
+    $chaveDoEnvio
+);
+```
+
+<Tip>
+  Envie documentos em um job ou worker, fora da requisição web. Com as retentativas, um envio pode levar até 180 segundos.
+</Tip>
+
+O arquivo é validado antes do envio: nome sem caminho com até 255 caracteres, extensão `.pdf`, `.jpg`, `.jpeg` ou `.png` e de 1 byte a 10 MiB. Guarde uma `Idempotency-Key` por envio e repita a mesma chave para reenviar o mesmo arquivo. Na correção de um documento recusado, use uma chave nova. Veja [Enviar documentos](/pages/guides/document-upload).
+
+## Webhooks
+
+```php
+use Twila\Credicarro\Webhooks\CredicarroWebhookEvent;
+
+$evento = CredicarroWebhookEvent::parse(
+    $corpoBruto,
+    $_SERVER['HTTP_X_CREDICARRO_SIGNATURE'] ?? '',
+    $segredo
+);
+
+echo $evento->proposalId;
+```
+
+Valide sempre contra o **corpo bruto** da requisição, antes de desserializar. Responda `401` se a assinatura for inválida e `2xx` logo em seguida, processando o evento de forma assíncrona. O `segredo_assinatura` só vem na resposta do cadastro. Veja [Verificação e segurança](/pages/webhooks/security).
+
+## Tratamento de erros
+
+```php
+use Twila\Credicarro\Errors\CredicarroApiException;
+use Twila\Credicarro\Errors\CredicarroBusinessRuleException;
+
+try {
+    $client->proposals->create(new CreateProposalRequest($cpf, $simulacaoId));
+} catch (CredicarroBusinessRuleException $e) {
+    if ($e->getErrorCode() === 'Proposal.SimulationAlreadyExpired') {
+        // faça uma nova simulação
+    }
+} catch (CredicarroApiException $e) {
+    echo "{$e->getStatusCode()} {$e->getErrorCode()}" . PHP_EOL;
+}
+```
+
+As classes de erro seguem a mesma hierarquia em todos os SDKs: configuração, autenticação, validação (`400`), regra de negócio (`422`), limite de requisições (`429`), demais erros da API, timeout e assinatura de webhook. Trate os erros pelo código `tipo` da API, não pela mensagem. Os códigos estão em [Erros e idempotência](/pages/errors#codigos-de-erro).
+
+## Exemplos no repositório
+
+- `samples/sample-cli`: script sem framework
+- `samples/sample-slim`: cliente único no Slim Framework, com endpoint de webhook que valida a assinatura
+
+## Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Fluxo de integração" icon="arrow-right-arrow-left" href="/pages/v2/overview">
+    A ordem das chamadas, do cliente ao pagamento.
+  </Card>
+  <Card title="Ir para produção" icon="rocket" href="/pages/production">
+    O checklist para processar propostas reais.
+  </Card>
+</CardGroup>

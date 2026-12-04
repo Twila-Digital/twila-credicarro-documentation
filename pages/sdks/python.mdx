@@ -1,0 +1,172 @@
+---
+title: 'SDK Python'
+sidebarTitle: 'Python'
+description: 'Integre a API da Credicarro em Python: instalação, configuração, proposta, documentos e webhooks'
+icon: 'python'
+---
+
+O SDK oficial em Python cuida do token de acesso, das retentativas com `Idempotency-Key`, da validação dos arquivos e da assinatura dos webhooks. O que vale para todos os SDKs está em [SDKs](/pages/sdks/sdks).
+
+<Card title="Código-fonte no GitHub" icon="github" href="https://github.com/Twila-Digital/twila-credicarro-python-sdk" horizontal>
+  Código, exemplos prontos em `samples/` e histórico de versões.
+</Card>
+
+## Compatibilidade
+
+| Runtime | Versões |
+| --- | --- |
+| Python | 3.9 ou superior |
+
+## Instalação
+
+```bash
+pip install twila-credicarro
+```
+
+## Configuração
+
+```python
+import os
+
+from twila_credicarro import CredicarroClient, CredicarroClientOptions, CredicarroEnvironment
+
+client = CredicarroClient(
+    CredicarroClientOptions(
+        client_id=os.environ["CREDICARRO_CLIENT_ID"],
+        client_secret=os.environ["CREDICARRO_CLIENT_SECRET"],
+        environment=CredicarroEnvironment.STAGING,
+    )
+)
+```
+
+O cliente é síncrono, baseado em httpx, e seguro para uso entre threads. Crie uma instância só e feche no encerramento da aplicação com `client.close()`, ou use `with CredicarroClient(options) as client:`.
+
+<Warning>
+  Sem o ambiente informado, o SDK chama a **produção**. Nos testes, use staging com as credenciais de staging.
+</Warning>
+
+## Primeira proposta
+
+O exemplo cadastra o cliente, simula um financiamento, cria a proposta com a primeira opção e lista o que o seu sistema precisa enviar em seguida.
+
+```python
+from twila_credicarro import (
+    CreateFinancingSimulationRequest,
+    CreateProposalRequest,
+    CustomerAddress,
+    OccupationType,
+    ProfessionalData,
+    UpsertCustomerRequest,
+)
+
+cpf = "12345678909"
+
+client.customers.upsert(
+    UpsertCustomerRequest(
+        cpf=cpf,
+        first_name="Maria",
+        last_name="Souza",
+        email="maria.souza@exemplo.com.br",
+        phone_number="+55 (11) 99876-5432",
+        date_of_birth="1990-05-20T00:00:00-03:00",
+        address=CustomerAddress(
+            street="Av. Paulista",
+            number="1578",
+            neighborhood="Bela Vista",
+            city="São Paulo",
+            state="SP",
+            postal_code="01311000",
+        ),
+        professional_data=ProfessionalData(occupation=OccupationType.EMPLOYEE, monthly_income=6500.0),
+    )
+)
+
+opcoes = client.simulations.create_financing(
+    CreateFinancingSimulationRequest(
+        cpf=cpf,
+        license_plate="ABC1D23",
+        vehicle_amount=45000,
+        down_payment=5000,
+        state="SP",
+        is_zero_km=False,
+        store_cnpj="11.222.333/0001-81",
+    )
+)
+
+proposal_id = client.proposals.create(CreateProposalRequest(cpf=cpf, simulation_id=opcoes[0].simulation_id))
+
+proposta = client.proposals.get(proposal_id)
+for acao in proposta.get_pending_actions():
+    print(acao.participant, acao.kind, acao.document_types)
+```
+
+Cada item da lista de pendências traz o participante (comprador, loja ou vendedor), a ação (enviar documentos, corrigir documentos, dados do veículo ou conta de recebimento) e, para documentos, os tipos que faltam. Veja as etapas em [Etapas e status](/pages/v2/steps).
+
+## Envio de documentos
+
+```python
+from twila_credicarro import DocumentFile, DocumentType, ProposalDocumentUpload, ProposalParticipant
+
+client.proposals.upload_document(
+    proposal_id,
+    ProposalDocumentUpload(
+        participant=ProposalParticipant.BUYER,
+        document_type=DocumentType.CNH,
+        file=DocumentFile.from_file("cnh-comprador.pdf"),
+    ),
+    idempotency_key="chave-persistida-deste-envio",
+)
+```
+
+O arquivo é validado antes do envio: nome sem caminho com até 255 caracteres, extensão `.pdf`, `.jpg`, `.jpeg` ou `.png` e de 1 byte a 10 MiB. Guarde uma `Idempotency-Key` por envio e repita a mesma chave para reenviar o mesmo arquivo. Na correção de um documento recusado, use uma chave nova. Veja [Enviar documentos](/pages/guides/document-upload).
+
+## Webhooks
+
+```python
+from twila_credicarro import CredicarroWebhookSignatureError, parse_webhook_event
+
+try:
+    evento = parse_webhook_event(
+        corpo_bruto,
+        request.headers.get("X-CrediCarro-Signature"),
+        segredo_assinatura,
+    )
+except CredicarroWebhookSignatureError:
+    ...  # responda 401
+
+print(evento.proposal_id, evento.status)
+```
+
+Valide sempre contra o **corpo bruto** da requisição, antes de desserializar. Responda `401` se a assinatura for inválida e `2xx` logo em seguida, processando o evento de forma assíncrona. O `segredo_assinatura` só vem na resposta do cadastro. Veja [Verificação e segurança](/pages/webhooks/security).
+
+## Tratamento de erros
+
+```python
+from twila_credicarro import CredicarroApiError, CredicarroBusinessRuleError
+
+try:
+    client.proposals.create(CreateProposalRequest(cpf=cpf, simulation_id=simulation_id))
+except CredicarroBusinessRuleError as error:
+    if error.error_code == "Proposal.SimulationAlreadyExpired":
+        ...  # faça uma nova simulação
+except CredicarroApiError as error:
+    print(error.status_code, error.error_code, error.field)
+```
+
+As classes de erro seguem a mesma hierarquia em todos os SDKs: configuração, autenticação, validação (`400`), regra de negócio (`422`), limite de requisições (`429`), demais erros da API, timeout e assinatura de webhook. Trate os erros pelo código `tipo` da API, não pela mensagem. Os códigos estão em [Erros e idempotência](/pages/errors#codigos-de-erro).
+
+## Exemplos no repositório
+
+- `samples/sample_plain`: script sem framework: cliente, simulação, proposta e pendências
+- `samples/sample_flask`: cliente único na app Flask e endpoint de webhook com assinatura validada
+
+## Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Fluxo de integração" icon="arrow-right-arrow-left" href="/pages/v2/overview">
+    A ordem das chamadas, do cliente ao pagamento.
+  </Card>
+  <Card title="Ir para produção" icon="rocket" href="/pages/production">
+    O checklist para processar propostas reais.
+  </Card>
+</CardGroup>

@@ -1,0 +1,123 @@
+---
+title: 'SDKs'
+description: 'Bibliotecas oficiais para integrar a API da Credicarro em Node.js, Python, PHP, Java, Go e .NET'
+icon: 'boxes-stacked'
+---
+
+Os SDKs oficiais da Credicarro chamam a API por você. Eles cuidam do token de acesso, das retentativas com `Idempotency-Key`, da validação dos arquivos de documento e da assinatura dos webhooks. Seu código fica só com a regra de negócio.
+
+<Warning>
+  Use os SDKs só no servidor. O `clientSecret` nunca pode ir para um app mobile, uma SPA ou qualquer código que rode no dispositivo do usuário.
+</Warning>
+
+## SDKs disponíveis
+
+<CardGroup cols={3}>
+  <Card title="Node.js" icon="node-js" href="/pages/sdks/node">
+    Node.js 14 ou superior, CommonJS e ES Modules, com tipos TypeScript.
+  </Card>
+  <Card title="Python" icon="python" href="/pages/sdks/python">
+    Python 3.9 ou superior, com tipos anotados.
+  </Card>
+  <Card title="PHP" icon="php" href="/pages/sdks/php">
+    PHP 7.4 ou superior, com cache de token PSR-16.
+  </Card>
+  <Card title="Java" icon="java" href="/pages/sdks/java">
+    JDK 8 ou superior, Maven e Gradle.
+  </Card>
+  <Card title="Go" icon="golang" href="/pages/sdks/go">
+    Go 1.18 ou superior, com `context.Context` em toda chamada.
+  </Card>
+  <Card title=".NET" icon="microsoft" href="/pages/sdks/dotnet">
+    .NET Standard 2.0: .NET 5 a 10, .NET Core 2.0+ e .NET Framework 4.6.2+.
+  </Card>
+</CardGroup>
+
+Todos os SDKs têm código aberto no [GitHub da Twila](https://github.com/Twila-Digital), com exemplos prontos na pasta `samples/` de cada repositório.
+
+## O que o SDK faz por você
+
+- **Token de acesso:** gera, guarda em cache até `expira_em` e renova sozinho. Uma resposta `401` renova o token e repete a chamada uma vez.
+- **Idempotência:** gera uma `Idempotency-Key` por chamada e usa a mesma chave em todas as tentativas dessa chamada.
+- **Retentativas:** repete `408`, `429` (respeitando `Retry-After`), `500`, `502`, `503`, `504`, falhas de rede e timeouts, com espera crescente. Nunca repete outros `4xx`.
+- **Circuit breaker:** pausa as chamadas por alguns segundos quando a API está falhando, para não sobrecarregar o seu sistema nem a Credicarro.
+- **Documentos:** valida nome, extensão e tamanho do arquivo e gera o Base64 antes de enviar.
+- **Próximo passo:** `getPendingActions()` (ou o equivalente da linguagem) lê a proposta e diz o que o seu sistema precisa enviar agora.
+- **Webhooks:** valida a assinatura `X-CrediCarro-Signature` contra o corpo bruto e devolve o evento já tipado.
+- **Erros tipados:** uma classe por tipo de erro, com o código `tipo` da API em `errorCode`.
+- **Dados pessoais:** CPF, e-mail, conta bancária e credenciais aparecem mascarados em logs e na depuração.
+
+## Ambiente padrão
+
+<Warning>
+  Sem configuração, o SDK chama a **produção**. Durante o desenvolvimento, escolha o ambiente de staging na configuração do cliente, com as credenciais de staging.
+</Warning>
+
+| Ambiente | URL usada pelo SDK |
+| --- | --- |
+| Staging | `https://api.staging.credicarro.com.br/integration/` |
+| Produção (padrão) | `https://api.credicarro.com.br/integration/` |
+
+Crie o cliente do SDK uma vez e reaproveite em toda a aplicação. Ele guarda o token em cache e o estado do circuit breaker.
+
+## Recursos cobertos
+
+| Recurso | Operações |
+| --- | --- |
+| Cliente | Cadastro completo (`upsert`), dados pessoais, endereço e dados profissionais |
+| Simulação | Faixa financiável e refinanciável, simulação de financiamento e de refinanciamento, consulta e listagem |
+| Proposta | Criação, consulta, listagem, envio de documento, dados do veículo e conta de recebimento |
+| Webhooks | Cadastro, listagem, edição, exclusão e validação das notificações |
+
+As rotas de simulação e proposta em `/v1/proposal/...`, sem `cnpjLoja`, ficam em `client.v1`.
+
+Estas rotas ainda não têm método no SDK. Chame-as direto pela API:
+
+- Rotas do vendedor da [intermediação](/pages/guides/intermediation-integration) (`/v2/proposal/{propostaId}/seller...`)
+- [Retornos de comissão](/pages/v2/simulation/get-commission-returns)
+- [Simulações sem CPF](/pages/simulation/create-financing-without-cpf)
+- [Histórico de envios](/pages/webhook/audit) e [reenvio](/pages/webhook/resend) de webhooks
+
+## Cadastro do cliente: criar ou atualizar
+
+O método `upsert` usa `POST /v1/customer/unified` **sem** `Idempotency-Key`: cria o cliente ou atualiza um cadastro existente. Por isso, sem chave, essa chamada não é repetida em caso de falha. Para criar com retentativa segura, passe uma chave explícita. Com ela, um CPF já cadastrado retorna `409`. Veja [Criar x atualizar](/pages/customer/reference#criar-x-atualizar).
+
+## Comportamentos padrão
+
+Todos os valores podem ser ajustados nas opções de resiliência do cliente.
+
+| Opção | Padrão |
+| --- | --- |
+| Tempo total por chamada | 30 s |
+| Tempo por tentativa | 10 s (60 s no envio de documento) |
+| Tentativas | 3, com espera crescente a partir de 500 ms |
+| Circuit breaker | Abre com 50% de falhas em 30 s (mínimo de 10 chamadas) e fica aberto por 15 s |
+| Repetir `500` | Sim, com a mesma `Idempotency-Key` |
+
+## Perguntas frequentes
+
+<AccordionGroup>
+  <Accordion title="Os SDKs funcionam em staging e em produção?" icon="server">
+    Sim. Escolha o ambiente na configuração do cliente e use as credenciais daquele ambiente. O padrão é produção.
+  </Accordion>
+  <Accordion title="Preciso gerar a Idempotency-Key?" icon="key">
+    Não. O SDK gera uma chave por chamada. No envio de documento, passe uma chave sua, guardada junto ao registro do documento, para que um reenvio do mesmo arquivo não seja processado duas vezes.
+  </Accordion>
+  <Accordion title="Encontrei um erro no SDK. O que faço?" icon="bug">
+    Abra uma issue no repositório do SDK no GitHub, com a versão, a chamada feita e o `tipo` do erro. Não inclua credenciais nem dados pessoais.
+  </Accordion>
+  <Accordion title="Não há SDK para a minha linguagem" icon="code">
+    Use a API HTTP diretamente. Os [guias de integração](/pages/for-developers) trazem cada requisição em cURL, e o contrato completo está no arquivo [OpenAPI](/openapi.yaml).
+  </Accordion>
+</AccordionGroup>
+
+## Próximos passos
+
+<CardGroup cols={2}>
+  <Card title="Ambiente de testes" icon="flask" href="/pages/development">
+    Peça as credenciais de staging e teste o fluxo completo.
+  </Card>
+  <Card title="Fluxo de integração" icon="arrow-right-arrow-left" href="/pages/v2/overview">
+    A ordem das chamadas, do cliente ao pagamento.
+  </Card>
+</CardGroup>

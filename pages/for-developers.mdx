@@ -4,7 +4,7 @@ description: 'O roteiro da integração, do pedido de credenciais à primeira pr
 icon: 'code'
 ---
 
-A API da Credicarro é REST, autenticada por Bearer token, com campos JSON em português. Com um cliente HTTP e as credenciais de staging, você já consegue levar uma proposta do cadastro do cliente ao pagamento.
+A API da Credicarro é REST, autenticada por Bearer token, com campos JSON em português. Você pode chamá-la direto, com qualquer cliente HTTP, ou usar um dos [SDKs oficiais](/pages/sdks/sdks) em Node.js, Python, PHP, Java, Go e .NET.
 
 <Tip>
   Quer entender o produto antes de integrar? Comece por [Para lojistas](/pages/concepts/overview).
@@ -15,6 +15,9 @@ A API da Credicarro é REST, autenticada por Bearer token, com campos JSON em po
 <Steps>
   <Step title="Peça as credenciais de staging">
     Escreva para [atendimento@credicarro.com.br](mailto:atendimento@credicarro.com.br) pedindo o `clientId`, o `clientSecret` e o cadastro das lojas (CNPJ) que você vai usar nos testes. Veja [Ambiente de testes](/pages/development).
+  </Step>
+  <Step title="Escolha entre SDK e HTTP">
+    Os [SDKs](/pages/sdks/sdks) cuidam do token, das retentativas e da assinatura dos webhooks. Sem SDK para a sua linguagem, os guias trazem cada chamada em cURL.
   </Step>
   <Step title="Leia as convenções">
     URLs base, formato dos campos, paginação e erros valem para todas as rotas. Veja [Convenções da API](/pages/reference/introduction).
@@ -56,6 +59,7 @@ Os endpoints ficam nas abas de domínio. Cada grupo começa com uma visão geral
 | [Autenticação](/pages/authentication) | Geração do token de acesso. |
 | [Proposta](/pages/v2/overview) | Fluxo, etapas e status, cliente, simulação e proposta. |
 | [Webhooks](/pages/webhooks) | Cadastro, assinatura, payload, histórico e reenvio das notificações. |
+| [SDKs](/pages/sdks/sdks) | Bibliotecas oficiais em Node.js, Python, PHP, Java, Go e .NET. |
 
 O contrato completo também está no arquivo [OpenAPI](/openapi.yaml).
 
